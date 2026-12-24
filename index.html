@@ -28,6 +28,7 @@
     --bottle-w: 58px;
     --seg-h: 31px;
     --board-gap: 8px;
+    --row-gap: 10px;
   }
   /* ---- Background themes (Settings > Theme) ---- */
   body.theme-ocean{ --bg-top:#0B3B4A; --bg-deep:#031B22; --bg-panel:#0A2530; }
@@ -95,8 +96,8 @@
   #status.win{ color: var(--success); font-weight:600; }
 
   #board{
-    flex:1; width:100%; display:flex; flex-wrap:wrap; align-content:center;
-    justify-content:center; gap: 10px var(--board-gap); padding: 8px 0;
+    flex:1 1 0; min-height:0; width:100%; display:flex; flex-wrap:wrap; align-content:center;
+    justify-content:center; gap: var(--row-gap) var(--board-gap); padding: var(--board-top, 34px) 0 8px; /* top padding = room for caps / bottle necks */
     transition: gap 0.2s ease;
   }
 
@@ -162,7 +163,7 @@
   .skin-tapered{ border-radius:0; clip-path: url(#curveTaperedOuter); }
   .skin-tapered .liquid-wrap{ border-radius:0; clip-path: url(#curveTaperedInner); }
   .skin-round{ border-radius:0; clip-path: url(#curveRoundOuter); background:none; border:none; box-shadow:none; }
-  .skin-round .liquid-wrap{ border-radius:0; clip-path: url(#curveRoundInner); top: calc(var(--bottle-w) * -0.347222); }
+  .skin-round .liquid-wrap{ border-radius:0; clip-path: url(#curveRoundInner); top: calc(var(--bottle-w) * var(--neck-ratio, 0.347222) * -1); }
   /* Round Shoulder: real SVG artwork (outline, collar, shine) built by
      buildRoundBottleArt() - same approach as the default bottle, so the box's
      own border/background/neck/shine are switched off. */
@@ -173,16 +174,16 @@
   .skin-round.limited{ box-shadow: 0 0 0 2px var(--limit-color, #fff); }
   .skin-round.selected{ border-color: transparent; }
   .skin-round::before, .skin-round::after{ display:none; }
-  .skin-round .spout-marker{ top: calc(var(--bottle-w) * -0.298611); }
+  .skin-round .spout-marker{ top: calc(var(--bottle-w) * var(--mouth-ratio, 0.298611) * -1); }
   /* Crystal Glass collection skin: keep the proven round-bottle geometry for pouring,
      while giving the glass a cooler, richer rim and extra specular reflections. */
   .skin-crystal-glass .ps-round-art{ filter: drop-shadow(0 0 2px rgba(70,180,255,.28)); }
   .skin-crystal-glass .liquid-wrap{ background: linear-gradient(90deg,rgba(110,205,255,.10),rgba(255,255,255,.025) 30%,rgba(30,130,220,.08) 78%,rgba(110,205,255,.15)); }
   .skin-crystal-glass .ps-body-path{ stroke:#9be4ff; }
   .skin-crystal-glass .ps-select-outline{ stroke:transparent; }
-  .skin-round .bottle-cap{ top: calc(-26px - (var(--bottle-w) * 0.347222 - 16px)); }
-  .skin-round .cap-heart{ top: calc(-12px - (var(--bottle-w) * 0.347222 - 16px)); }
-  .skin-round .mystery-badge{ top: calc(-34px - (var(--bottle-w) * 0.347222 - 16px)); }
+  .skin-round .bottle-cap{ top: calc(-26px - (var(--bottle-w) * var(--neck-ratio, 0.347222) - 16px)); }
+  .skin-round .cap-heart{ top: calc(-12px - (var(--bottle-w) * var(--neck-ratio, 0.347222) - 16px)); }
+  .skin-round .mystery-badge{ top: calc(-34px - (var(--bottle-w) * var(--neck-ratio, 0.347222) - 16px)); }
   .ps-round-art{ position:absolute; pointer-events:none; z-index:4; overflow:visible; }
   .skin-longneck::before{ height:24px; top:-24px; }
   .skin-longneck .spout-marker{ top:-10px; }
@@ -472,6 +473,13 @@
   /* ---- Bottom dock: ONE line. Power Ups | Tools | Undo | Restart | Pause,
      all the same width and height (hidden buttons in a mode drop out and the
      rest share the row evenly) ---- */
+  #game-banner-ad{
+    width:100%; flex:0 0 auto; height:56px; margin:8px 0 6px; border-radius:12px;
+    border:1px dashed rgba(255,255,255,0.14); background:rgba(255,255,255,0.03);
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,0.35); overflow:hidden;
+  }
+  body.no-ads #game-banner-ad{ display:none!important; }
   #bottom-dock{
     width:100%; display:flex; align-items:stretch; gap:6px; padding: 14px 0 4px 0;
   }
@@ -1988,6 +1996,59 @@ body.no-ads #home-banner-ad{display:none!important}
 .pay-field input{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:var(--bg-panel);color:var(--text);font-size:15px;outline:none}
 .pay-field input:focus{border-color:rgba(255,190,70,.6)}
 .pay-field.hidden{display:none}
+#btn-double-coins{ display:block; width:100%; margin:8px 0 0; padding:12px; border:0; border-radius:14px; background:#f2a93b; color:#1b1204; font-weight:700; font-size:15px; }
+#btn-double-coins[hidden]{ display:none; }
+/* smaller key / flame / coin chips on the game screen + level button icon */
+#currency-bar{ gap:8px; margin-bottom:6px; }
+#currency-bar .currency-chip{ padding:2px 9px 2px 4px; font-size:12px; gap:4px; }
+#currency-bar .store-custom-icon{ width:20px; height:20px; flex:0 0 20px; border-radius:7px; }
+#currency-bar .store-custom-icon svg{ width:15px; height:15px; }
+.lvl-btn-icon{ width:28px; height:28px; }
+.lvl-btn-icon svg{ width:28px; height:28px; }
+/* drawers: wrapped grid (no hidden sideways scroll) so every power-up, Hint first, is always visible */
+#powerups-panel .drawer-body, #tools-panel .drawer-body{ flex-wrap:wrap; overflow-x:hidden; overflow-y:auto; max-height:46vh; touch-action:pan-y; scroll-snap-type:none; }
+.pop-panel .ctrl-btn{ flex:0 0 calc(25% - 6px); min-width:0; scroll-snap-align:none; }
+/* each mode has its own colour: level pill + highlighted power-up follow it */
+body{ --mode-color:#4FD17A; }
+body.challenge-mode{ --mode-color:#F2A93B; }
+body.guess-mode{ --mode-color:#7C8CFF; }
+body.hardcore-mode{ --mode-color:#ff6b6b; }
+.level-pill{ border-color:color-mix(in srgb, var(--mode-color) 55%, transparent); color:color-mix(in srgb, var(--mode-color) 70%, #fff); }
+.level-pill b{ color:var(--mode-color); }
+.pop-panel .ctrl-btn.primary{ background:var(--mode-color); border-color:var(--mode-color); color:#06121c; }
+/* Home: Daily check-in (gift) and Watch Ad (coin) are icon-only, stacked top-left */
+.top-earn-row{ flex:0 0 auto; flex-direction:row; align-items:flex-start; gap:8px; }
+#ad-status-note{ display:none; }
+.top-control-stack{ margin-left:auto; }
+#btn-daily-checkin, #btn-watch-ad{ flex:0 0 auto; width:46px; height:46px; padding:0; border-radius:14px; justify-content:center; }
+#btn-daily-checkin #daily-checkin-label, #btn-watch-ad #watch-ad-label, #btn-watch-ad .icon-em{ display:none; }
+#btn-daily-checkin .gift-icon .li{ width:24px; height:24px; }
+#btn-watch-ad .coin-only{ display:inline-flex; width:26px; height:26px; }
+#btn-watch-ad .coin-only svg{ width:26px; height:26px; }
+#btn-watch-ad.is-locked .coin-only, #btn-watch-ad:disabled .coin-only{ opacity:.5; filter:grayscale(.6); }
+.bc-3d-corner{ display:flex; align-items:center; gap:8px; margin-left:auto; margin-right:12px; font-weight:800; font-size:14px; letter-spacing:.5px; color:#e7eefc; cursor:pointer; }
+.bc-3d-corner input{ position:absolute; opacity:0; pointer-events:none; }
+.bc-3d-sw{ position:relative; width:46px; height:26px; border-radius:13px; background:#3b4658; transition:background .2s; flex:0 0 auto; }
+.bc-3d-sw::after{ content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; }
+.bc-3d-corner input:checked + .bc-3d-sw{ background:#4FD17A; }
+.bc-3d-corner input:checked + .bc-3d-sw::after{ transform:translateX(20px); }
+/* classic straight bottle gets a glassy glow when 3D is on */
+body.glass3d-on .bottle.skin-classic-default{ box-shadow: 0 0 0 2px rgba(95,208,255,.38), 0 0 10px rgba(95,208,255,.25); }
+body.glass3d-on .bottle.skin-classic-default{ box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 2px #7be0ff, 0 0 12px rgba(95,208,255,.45), 0 10px 14px rgba(0,0,0,.45); }
+body.glass3d-on .bottle.skin-classic-default::after{ all:unset; content:''; display:block; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:6;
+  background:linear-gradient(90deg, transparent 11%, rgba(255,255,255,.6) 14%, rgba(255,255,255,.6) 23%, transparent 27%, transparent 76%, rgba(255,255,255,.3) 80%, transparent 85%),
+             linear-gradient(90deg, rgba(3,18,48,.6), rgba(3,18,48,.1) 28%, transparent 55%, rgba(3,18,48,.2) 75%, rgba(3,18,48,.65)); }
+body.glass3d-on .bottle.skin-classic-default::before{ all:unset; content:''; display:block; position:absolute; left:-6%; width:112%; top:-6px; height:12px; box-sizing:border-box; border-radius:50%;
+  border:3px solid #dff7ff; background:rgba(12,42,106,.55); pointer-events:none; z-index:7; }
+body.glass3d2-on .bottle{ filter:saturate(1.5) brightness(1.1) drop-shadow(0 6px 4px rgba(0,0,0,.55)); }
+body.glass3d2-on .bottle.skin-classic-default{ box-shadow: inset 0 0 0 4px rgba(223,244,255,.34), 0 0 0 2px #eefaff; }
+body.glass3d2-on .bottle.skin-classic-default::after{ all:unset; content:''; display:block; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:6;
+  background:linear-gradient(90deg, rgba(0,0,0,.4), transparent 26%, rgba(255,255,255,.12) 55%, rgba(0,0,0,.4)), linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) 18% 55%/7% 68% no-repeat; }
+body.glass3d2-on .bottle.skin-classic-default::before{ all:unset; content:''; display:block; position:absolute; left:-5%; width:110%; top:-6px; height:12px; box-sizing:border-box; border-radius:50%; border:3px solid #f2fbff; background:rgba(6,18,31,.6); pointer-events:none; z-index:7; }
+button, .bottle{ touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+button{ transition:transform .08s ease-out; }
+button:active:not(:disabled){ transform:scale(.95); }
+.bottle{ cursor:pointer; }
 </style>
 </head>
 <body>
@@ -2086,6 +2147,18 @@ body.no-ads #home-banner-ad{display:none!important}
 <symbol id="ck-energy" viewBox="0 0 64 64"><polygon points="39,4 13,36 28,36 22,60 51,25 35,25" fill="url(#ck-yel)" stroke-linejoin="round"/><path d="M33 12L22 27" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".65"/></symbol>
 <symbol id="ck-energyb" viewBox="0 0 64 64"><polygon points="39,4 13,36 28,36 22,60 51,25 35,25" fill="url(#ck-blue)" stroke-linejoin="round"/><path d="M33 12L22 27" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".65"/><path d="M4 14h8M2 22h6M52 10h8" stroke="#9edbff" stroke-width="3" stroke-linecap="round"/></symbol>
 <symbol id="ck-star" viewBox="0 0 64 64"><polygon points="32,4 40,23 60,25 45,39 49,58 32,48 15,58 19,39 4,25 24,23" fill="url(#ck-gold)" stroke-linejoin="round"/><polygon points="32,16 36,27 47,28 39,36 41,46 32,41 23,46 25,36 17,28 28,27" fill="#ffd43b"/><path d="M22 20L27 14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></symbol>
+<symbol id="ck-levels" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="lvG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="lvG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b4fe"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <linearGradient id="lvG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  </defs>
+  <rect x="5" y="38" width="15" height="20" rx="4" fill="url(#lvG1)"/>
+  <rect x="24.5" y="27" width="15" height="31" rx="4" fill="url(#lvG2)"/>
+  <rect x="44" y="16" width="15" height="42" rx="4" fill="url(#lvG3)"/>
+  <path d="M5 42 h15 M24.5 31 h15 M44 20 h15" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M51.5 2 l2.5 5.2 l5.7.8 l-4.1 4 l1 5.6 l-5.1-2.7 l-5.1 2.7 l1-5.6 l-4.1-4 l5.7-.8z" fill="#fff7cc" stroke="#f59e0b" stroke-width="1.4" stroke-linejoin="round"/>
+</symbol>
 <symbol id="ck-settings" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="#c3c9d9" stroke-width="8" stroke-dasharray="8.2 7.5"/><circle cx="32" cy="32" r="16" fill="url(#ck-steel)"/><circle cx="32" cy="32" r="6.5" fill="#9aa4b8"/><path d="M20 24L27 17" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></symbol>
 <symbol id="ck-potion" viewBox="0 0 64 64"><path d="M26 10h12v13l13 22a9 9 0 0 1-8 13H21a9 9 0 0 1-8-13L26 23z" fill="url(#ck-pink)" stroke-linejoin="round"/><rect x="24" y="3" width="16" height="9" rx="3" fill="url(#ck-wood)"/><circle cx="29" cy="46" r="3" fill="#fff" opacity=".7"/><circle cx="38" cy="50" r="2" fill="#fff" opacity=".7"/><path d="M24 36l-6 10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></symbol>
 <symbol id="ck-gift" viewBox="0 0 64 64"><rect x="9" y="28" width="46" height="28" rx="5" fill="url(#ck-pink)"/><rect x="5" y="19" width="54" height="12" rx="4" fill="url(#ck-pink)"/><rect x="27" y="19" width="10" height="37" fill="url(#ck-gold)"/><path d="M32 19C20 19 15 7 23 6c6 0 9 7 9 13zM32 19C44 19 49 7 41 6c-6 0-9 7-9 13z" fill="url(#ck-gold)" stroke-linejoin="round"/><path d="M13 34v14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></symbol>
@@ -2266,7 +2339,7 @@ body.no-ads #home-banner-ad{display:none!important}
 <audio id="pour-sound" src="data:audio/mpeg;base64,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iwbUSEZG59SxiP73VfK9dbZJOg6zL6qYFNhACCgANAAAQXrBUsanHBxrT6Fm87+2Jfq/EH2BZ0hX2///6/X//nG1cmBM6IUcLSCbGg1UNAuwaZdzDZ0YyrK7ds4Isqj3KGM5I6OezNZ0zSQ2U+tCMIm96QGIzgoTAgw+3eMUOsIIOu7Rf//7WsK0W8tKPYz4ESWIAEAAAIxGg4MlTmkEQmJq////dX0fZ1//7u4mCxgrWARZJkMu2qp4UQFCMRYEAo6TRqH6URdxZE6DGQiOtPZmMmuiBTzsvIrE7OTOdUJ7NygqOnRVDEjwlEgFIjE2C73PaLOsVgzehVP6PW3XJ//7cmQjgAKFIdRx5hMwKiDp/RkpEoo4P13k4YFApgLmMIeYUETTEFJ56VVVMHFIARIgYEAIi9CxdmQwBsGCtWOFXLNDTv67vb+pmzm3dfe3//8YHVfuv6qhhA6ViKNlJJQPGF3ovLCml7VEHIbSIQdTrBLkqQugWGZcE4SBLa31lX6LHLiE+JK2qA4UYIRUTvurNExQNseTiis17K8tT9v9fRV/3rKr+KDAAASFQAAaOdQFsxKBSzpAYkcNELt1v/+JC5R1YP5d+1Z/9CX/8Iv//+uoAAkgDKg0iewfjYfo+W4K4O4W5qOhWatGkJk/PksWeQZa98RjR7PTyDBy67f605mY+T4/c0sqAFhdbbpzfurp/R9O1BsEN1VVFuWY+nz1YAc4AG1AAAAYBEPdVFZLe3///+p/TTMB//twZDOAAnUiVeU8wAApxDqtorQBipCJWTmEAACjkGr/AiAA4iJJMNAXgWJuGMpugYBwiL1TAVKgASKoAAIYO1PTmOQFwzFWVxquMtpfnL1YMh6KCWLBqRYtdT85LW1P/nO40d2Or//aB1QxQPg5XsDCxpsZ1vXgy8SW+ko14YkiRU9+q5sxqfZSYgAA6hsgFBVA4PRoKAAAAlLCvDfJt87P+1yL+hH8vzGcgSErtCEV/noAZIycAgEsFAKRoKEkcokSYMBAQqUBAXCgIksHcGg6JTyw0o8RuLSwNFQ2CoKqBosDTxKdBU7ywNLDf/8qdU//UeER7WCoDKBMACoACoaGFnkYanf//JFTpZ/8RUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cmRDD/ItD7wPGEAEFkAHLOAIAQAAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV" preload="auto"></audio>
 <div id="app">
   <header>
-    <button id="btn-levels" aria-label="Select level">▦</button>
+    <button id="btn-levels" aria-label="Select level"><span class="custom-game-icon lvl-btn-icon" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-levels"/></svg></span></button>
     <div class="brand-group">
       <div class="brand">Pour<span>&amp;</span>Sort</div>
     </div>
@@ -2320,6 +2393,7 @@ body.no-ads #home-banner-ad{display:none!important}
     <button class="ctrl-btn" id="btn-pause"><span class="icon"><svg class="gi" aria-hidden="true"><use href="#i-pause"/></svg></span><span data-i18n="pause">Pause</span></button>
   </div>
   </div>
+  <div id="game-banner-ad">ADVERTISEMENT</div>
 </div>
 
 <div id="level-select-overlay">
@@ -2344,6 +2418,7 @@ body.no-ads #home-banner-ad{display:none!important}
     <p id="win-detail">Cleared in 0 moves</p>
     <button id="btn-continue" data-i18n="next_level">Next Level</button>
     <button id="btn-share-win"><span data-i18n="share_result"><svg class="gi" aria-hidden="true"><use href="#i-share"/></svg> Share result</span></button>
+    <button id="btn-double-coins" type="button" hidden></button>
   </div>
 </div>
 
@@ -2520,8 +2595,8 @@ body.no-ads #home-banner-ad{display:none!important}
 <div id="main-menu-overlay">
   <div class="top-bar">
     <div class="top-earn-row">
-      <button id="btn-daily-checkin"><span class="gift-icon"><svg class="li" aria-hidden="true"><use href="#l-gift"/></svg></span> <span id="daily-checkin-label">Check-in +<span class="custom-game-icon custom-icon-coin" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-coin"/></svg></span>20</span></button>
-      <button id="btn-watch-ad"><span class="icon-em"><svg class="gi" aria-hidden="true"><use href="#i-ad"/></svg></span> <span id="watch-ad-label">Watch Ad +<span class="custom-game-icon custom-icon-coin" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-coin"/></svg></span>25</span></button>
+      <button id="btn-daily-checkin" aria-label="Daily check-in"><span class="gift-icon"><svg class="li" aria-hidden="true"><use href="#l-gift"/></svg></span> <span id="daily-checkin-label">Check-in +<span class="custom-game-icon custom-icon-coin" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-coin"/></svg></span>20</span></button>
+      <button id="btn-watch-ad" aria-label="Watch ad for coins"><span class="coin-only"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-coin"/></svg></span><span class="icon-em"><svg class="gi" aria-hidden="true"><use href="#i-ad"/></svg></span> <span id="watch-ad-label">Watch Ad +<span class="custom-game-icon custom-icon-coin" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-coin"/></svg></span>25</span></button>
     </div>
     <div class="top-control-stack">
       <button id="btn-settings-home" aria-label="Settings"><span class="custom-game-icon custom-icon-settings" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-settings"/></svg></span></button>
@@ -2778,6 +2853,8 @@ body.no-ads #home-banner-ad{display:none!important}
 <div id="bottle-collection-overlay">
   <div class="sheet-header">
     <h2>Bottle Collection</h2>
+    <label class="bc-3d-corner" title="3D bottles on / off"><span>3D</span><input type="checkbox" id="bc-3d-toggle" checked><i class="bc-3d-sw" aria-hidden="true"></i></label>
+    <label class="bc-3d-corner" style="margin-left:8px" title="3D 2 bright glass on / off"><span style="white-space:nowrap">3D 2</span><input type="checkbox" id="bc-3d2-toggle"><i class="bc-3d-sw" aria-hidden="true"></i></label>
     <button class="sheet-close" id="btn-close-bottles"><svg class="gi" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <div class="sheet-body">
@@ -3516,6 +3593,7 @@ function renderMissions(){
     if(done && !t.claimed){
       row.querySelector('.task-claim').addEventListener('click', () => {
         t.claimed = true; saveMissions();
+        addPassXP(50);
         coinsAvailable += def.reward; updateCurrencyDisplay();
         haptic('success'); renderMissions();
       });
@@ -4196,6 +4274,7 @@ function useHint3(){
     if(board !== target) return;
     if(!solution || !solution.length){
       statusEl.textContent = 'No solution from here — try Restart';
+      triggerDeadEnd();
       return;
     }
     powerInv.hint3 = Math.max(0, (powerInv.hint3||0) - 1); saveWallet();
@@ -4916,13 +4995,14 @@ const noMovesOverlay = document.getElementById('no-moves-overlay');
 let noMovesTimer = null;
 
 function clearNoMovesTimer(){
+  deadEndJob++;
   if(noMovesTimer){ clearTimeout(noMovesTimer); noMovesTimer = null; }
 }
 
 function scheduleNoMovesCheck(){
   clearNoMovesTimer();
   if(!board || board.isSolved()) return;
-  if(board.legalMoves().length > 0) return;
+  if(board.legalMoves().length > 0){ startDeadEndCheck(); return; }
   noMovesTimer = setTimeout(() => {
     noMovesTimer = null;
     // Re-check right before showing - the popup should never appear over
@@ -4942,10 +5022,65 @@ function scheduleNoMovesCheck(){
       triggerChallengeFail('stuck');
       return;
     }
+    setStuckTexts(false);
     modeStatBump(gameMode, 'failed');
     haptic('warning');
     noMovesOverlay.classList.add('show');
   }, 2000);
+}
+
+function setStuckTexts(gameOver){
+  const t = noMovesOverlay.querySelector('.no-moves-title'), st = noMovesOverlay.querySelector('.no-moves-subtitle');
+  if(t) t.textContent = gameOver ? 'Game Over' : "Don't Give Up!";
+  if(st) st.textContent = gameOver ? 'No way to finish this level' : 'No Moves Available';
+}
+// The board still has legal moves but can never be solved: that is Game Over too.
+function triggerDeadEnd(){
+  if(!board || board.isSolved() || tutorialStep) return;
+  if(noMovesOverlay.classList.contains('show') || winOverlay.classList.contains('show')) return;
+  const menuEl = document.getElementById('main-menu-overlay');
+  const levelsEl = document.getElementById('level-select-overlay');
+  const storeEl = document.getElementById('store-overlay');
+  if(menuEl && !menuEl.classList.contains('hidden')) return;
+  if(levelsEl && levelsEl.classList.contains('show')) return;
+  if(storeEl && !storeEl.classList.contains('hidden')) return;
+  if(gameMode === 'challenge'){ triggerChallengeFail('stuck'); return; }
+  setStuckTexts(true);
+  modeStatBump(gameMode, 'failed');
+  haptic('warning');
+  noMovesOverlay.classList.add('show');
+}
+// Exhaustive search in small time slices after each move. Only a FULL search
+// that finds no solution counts as a dead end; hitting the size limit never does.
+let deadEndJob = 0;
+function startDeadEndCheck(){
+  const token = ++deadEndJob, target = board;
+  if(!target || target.isSolved() || tutorialStep) return;
+  if(target.bottles.some(b => b.locked > 0 || b.frozen > 0)) return; // keys / thaw can still free them
+  const seen = new Set([target.stateKey()]);
+  const stack = [target.clone()];
+  let explored = 0;
+  const LIMIT = 60000;
+  const step = () => {
+    if(token !== deadEndJob || board !== target) return;
+    const t0 = performance.now();
+    while(stack.length && performance.now() - t0 < 10){
+      const cur = stack.pop();
+      if(cur.isSolved() || ++explored > LIMIT) return;
+      const kids = [];
+      for(const [f,t] of cur.legalMoves()){
+        const nb = cur.clone(); nb.pour(f, t, false);
+        const k = nb.stateKey();
+        if(seen.has(k)) continue;
+        seen.add(k); kids.push([nb.heuristic(), nb]);
+      }
+      kids.sort((a,b) => b[0] - a[0]);
+      kids.forEach(x => stack.push(x[1]));
+    }
+    if(stack.length){ setTimeout(step, 25); return; }
+    triggerDeadEnd();
+  };
+  setTimeout(step, 600);
 }
 
 function hideNoMovesOverlay(){
@@ -5046,11 +5181,14 @@ document.getElementById('btn-no-moves-watch-ad').addEventListener('click', () =>
   playNoMovesAdSequence();
 });
 
+// Keep a zero-count power-up tappable when an ad can be offered (price is 50).
+function canOfferAd(){ return gameMode !== 'challenge' && coinsAvailable < 50; }
+
 function updateHintButton(){
   const label = document.getElementById('hint-label');
   const btn = document.getElementById('btn-hint');
   label.textContent = `Hint (${hintsAvailable})`;
-  btn.disabled = hintsAvailable <= 0 || challengeHasObjective('nohint') || challengePowerLocked();
+  btn.disabled = (hintsAvailable <= 0 && !canOfferAd()) || challengeHasObjective('nohint') || challengePowerLocked();
 }
 
 // True while in Challenge mode with the given objective type active on
@@ -5093,8 +5231,8 @@ function updateCurrencyDisplay(){
   const flameBtn = document.getElementById('btn-flame');
   if(keyLabel) keyLabel.textContent = `Key (${keysAvailable})`;
   if(flameLabel) flameLabel.textContent = `Flame (${flamesAvailable})`;
-  if(keyBtn) keyBtn.disabled = keysAvailable <= 0 || challengePowerLocked();
-  if(flameBtn) flameBtn.disabled = flamesAvailable <= 0 || challengePowerLocked();
+  if(keyBtn) keyBtn.disabled = (keysAvailable <= 0 && !canOfferAd()) || challengePowerLocked();
+  if(flameBtn) flameBtn.disabled = (flamesAvailable <= 0 && !canOfferAd()) || challengePowerLocked();
 
   const menuKeysEl = document.getElementById('menu-keys');
   const menuFlamesEl = document.getElementById('menu-flames');
@@ -5105,6 +5243,7 @@ function updateCurrencyDisplay(){
 
   const storeCoinEl = document.getElementById('store-coin-count');
   setCurrencyValue(storeCoinEl, coinsAvailable);
+  [['btn-buy-hint',50],['btn-buy-key',50],['btn-buy-flame',50]].forEach(([id,cost]) => { const b = document.getElementById(id); if(b) b.disabled = coinsAvailable < cost; });
   refreshPowerStore();
 }
 
@@ -5524,11 +5663,11 @@ function openLevelSelect(){
     node.style.left = P.x + 'px'; node.style.top = P.y + 'px';
     if(isBoss){
       node.innerHTML = bossMapIconSVG() + '<span class="boss-map-label">BOSS ' + n + '</span>';
-      if(locked) node.innerHTML = bossMapIconSVG().replace('stroke="#FFB84D"','stroke="#708090"') + '<span class="boss-map-label"><span class="custom-game-icon custom-icon-shield" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-shield"/></svg></span></span>';
+      if(locked) node.innerHTML = bossMapIconSVG().replace('stroke="#FFB84D"','stroke="#708090"') + '<span class="boss-map-label">BOSS ' + n + '</span>';
     } else if(isChest){
       node.innerHTML = '<span class="ico">' + (cleared ? '<span class="custom-game-icon custom-icon-gift" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-gift"/></svg></span>' : '<span class="custom-game-icon custom-icon-gift" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-gift"/></svg></span>') + '</span><span>' + (locked ? '<span class="custom-game-icon custom-icon-shield" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-shield"/></svg></span>' : n) + '</span>';
     } else {
-      node.innerHTML = locked ? '<span class="custom-game-icon custom-icon-shield" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-shield"/></svg></span>' : n;
+      node.innerHTML = n; // locked levels show their number (dimmed by .locked)
     }
     const nodeStars = (starsBest[gameMode] || {})[n];
     if(!locked && (nodeStars || (isChest && !cleared))){
@@ -5642,7 +5781,7 @@ function applyBossSizing(availW, count){
   const normalCount = Math.max(1, count - (board.bigIdx >= 0 ? 1 : 0));
   const rows = Math.max(1, Math.ceil(Math.ceil(normalCount/2)/COLS));
   const capacity = board.capacity || 5;
-  const availH = Math.max(160, (boardEl.clientHeight || window.innerHeight*0.45) - 8);
+  const availH = Math.max(100, (boardEl.clientHeight || window.innerHeight*0.45) - 42);
   const ASPECT = 0.60; // gourd width / height
   const bossWTarget = Math.max(84, Math.round(availW*0.38));
   let bw = Math.floor((availW - bossWTarget - 4*gap)/4);
@@ -5660,12 +5799,14 @@ function applyBossSizing(availW, count){
   BOTTLE_W_PX = bw; SEG_H_PX = sh;
   root.setProperty('--bottle-w', bw+'px');
   root.setProperty('--seg-h', sh+'px');
-  root.setProperty('--board-gap', gap+'px');
+  root.setProperty('--board-gap', gap+'px'); root.setProperty('--row-gap', '10px');
   root.setProperty('--boss-center-w', bossW+'px');
   root.setProperty('--boss-h', bossH+'px');
 }
 function updateBottleSizing(count){
   const root = document.documentElement.style;
+  setActiveShape(curSkinId());
+  root.setProperty('--board-top', '34px');
   const availW = Math.max(240, (boardEl.clientWidth || window.innerWidth || 360) - 12);
   if(bossActive()){ applyBossSizing(availW, count); return; }
 
@@ -5683,7 +5824,7 @@ function updateBottleSizing(count){
   else columns = Math.ceil(count/3); // 13-15 bottles -> 5 per row, 3 rows
 
   columns = Math.max(1, Math.min(columns, 6));
-  const gap = columns <= 4 ? 10 : columns === 5 ? 7 : 5;
+  const gap = columns <= 4 ? 18 : columns === 5 ? 13 : 10;
 
   let bottleW;
   if(bossLayout){
@@ -5705,14 +5846,23 @@ function updateBottleSizing(count){
   // board's real available height.
   const capacity = (typeof board !== 'undefined' && board && board.capacity) ? board.capacity : 5;
   const rows = bossLayout ? Math.ceil(Math.ceil(normalCount/2)/2) : Math.ceil(count/columns);
-  const rowGap = 10; // matches #board's own row-gap ("gap: 10px var(--board-gap)")
-  const availH = Math.max(160, (boardEl.clientHeight || window.innerHeight*0.4) - 8);
-  let projectedH = rows*(segH*capacity) + (rows-1)*rowGap;
-  if(bossLayout && board.bigIdx >= 0) projectedH = Math.max(projectedH, segH*capacity*2);
-  if(projectedH > availH){
-    const scale = Math.max(0.4, availH/projectedH);
-    bottleW = Math.max(24, Math.floor(bottleW*scale));
-    segH = Math.max(11, Math.floor(segH*scale));
+  // Neck-style bottles (long neck etc.) stand taller above their body: reserve that room too.
+  const neckPx0 = bossLayout ? 0 : Math.ceil(activeNeckPx(bottleW));
+  const topPad = Math.max(34, neckPx0 + 12);
+  const rowGap = rows > 1 ? Math.max(26, neckPx0 + 10) : 10; // room for caps/shields/necks between rows
+  root.setProperty('--row-gap', rowGap + 'px');
+  root.setProperty('--board-top', topPad + 'px');
+  const availH = Math.max(100, (boardEl.clientHeight || window.innerHeight*0.4) - topPad - 8);
+  const projH = () => {
+    let h = rows*(segH*capacity) + (rows-1)*rowGap;
+    if(bossLayout && board.bigIdx >= 0) h = Math.max(h, segH*capacity*2);
+    return h;
+  };
+  // Shrink width + layer height together until every row fits the fixed board area.
+  let guard = 60;
+  while(projH() > availH && guard-- > 0 && segH > 6){
+    segH = Math.max(6, segH - 1);
+    bottleW = Math.max(14, Math.min(bottleW, Math.round(segH / BOTTLE_ASPECT_SEG)));
   }
 
   BOTTLE_W_PX = bottleW;
@@ -5962,6 +6112,56 @@ function drawTiltedLiquid(ctx, bands, capacity, x0, x1, y0, y1, tiltDeg, reach){
   }
 }
 
+function liquidShade(hex, amt){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if(!m) return hex;
+  const n = parseInt(m[1], 16), mix = (c) => Math.round(amt >= 0 ? c + (255-c)*amt : c*(1+amt));
+  return 'rgb('+mix(n>>16)+','+mix((n>>8)&255)+','+mix(n&255)+')';
+}
+// 3D look: every colour boundary curves like a real liquid seen from slightly above,
+// and the top layer shows its lit surface as an ellipse.
+function drawLiquid3D(ctx, bands, cssH, unitPx, x0, drawW, ryF){
+  const ry = Math.max(2.5, drawW*(ryF || 0.13)), cx = x0 + drawW/2, rx = drawW/2;
+  const edges = []; let y = cssH;
+  bands.forEach((band, b) => {
+    const topY = y - band.units*unitPx;
+    const col = band.color === -1 ? '#3A3A40' : COLORS[band.color];
+    ctx.fillStyle = col;
+    ctx.fillRect(x0, topY, drawW, y - topY + 1);
+    edges.push({ topY, col });
+    y = topY;
+  });
+  // each layer's lower edge bulges down over the layer below it (smile curve)
+  for(let b = bands.length-1; b >= 1; b--){
+    const e = edges[b];
+    const boundary = edges[b-1].topY;
+    ctx.fillStyle = e.col;
+    ctx.beginPath(); ctx.ellipse(cx, boundary, rx, ry, 0, 0, Math.PI); ctx.fill();
+  }
+  // lit top surface of the highest layer
+  const top = edges[edges.length-1];
+  ctx.fillStyle = liquidShade(top.col, 0.3);
+  ctx.beginPath(); ctx.ellipse(cx, top.topY, rx, ry, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(cx, top.topY, rx-0.5, ry-0.5, 0, 0, Math.PI*2); ctx.stroke();
+  // soft round shading across the liquid: lighter left, darker right
+  const topAll = top.topY - ry, h = cssH - topAll;
+  const gr = ctx.createLinearGradient(x0, 0, x0+drawW, 0);
+  gr.addColorStop(0, 'rgba(255,255,255,0.22)'); gr.addColorStop(0.3, 'rgba(255,255,255,0)');
+  gr.addColorStop(0.75, 'rgba(0,0,0,0.08)'); gr.addColorStop(1, 'rgba(0,0,0,0.26)');
+  ctx.fillStyle = gr; ctx.fillRect(x0, topAll, drawW, h);
+}
+/* Shape-true liquid: every unit holds the same volume, so layers are thin where the bottle is wide and tall where it narrows. */
+function volumeBands(bands, P, boxH, unitPx, capacity){
+  const full = polyArea(clipHalf(P, 0, 1, boxH - capacity*unitPx, true));
+  let cum = 0, prev = boxH;
+  return bands.map(b => {
+    cum += b.units;
+    const y = levelForArea(P, 0, 1, full*Math.min(1, cum/capacity));
+    const out = Object.assign({}, b, { units:Math.max(0, prev - y)/unitPx });
+    prev = y; return out;
+  });
+}
 function drawBottleLiquid(i){
   const dom = bottleDom[i];
   if(!dom) return;
@@ -6014,7 +6214,7 @@ function drawBottleLiquid(i){
     }
     if(neckPx > 0){
       const W0 = dom.el.clientWidth, u0 = W0/ROUND_LOCAL_W;
-      drawTiltedLiquidPoly(ctx, bands, capacity, roundPolyPx(W0, cssH), cssH, (cssH - cssH*0.008)/capacity, tiltNow, reach, W0/2, 30*u0, -ROUND_MOUTH_UP*u0);
+      drawTiltedLiquidPoly(ctx, bands, capacity, roundPolyPx(W0, cssH), cssH, (cssH - cssH*0.008)/capacity, tiltNow, reach, W0/2, ROUND_NECK_HALF*u0, -ROUND_MOUTH_UP*u0);
     } else {
       drawTiltedLiquid(ctx, bands, capacity, sideInset, sideInset+drawW, topMargin, cssH, tiltNow, reach);
     }
@@ -6028,10 +6228,15 @@ function drawBottleLiquid(i){
   // its own unit count (band.units*unitPx) - the top band is not forced
   // to baseY, so it can never end up thinner or thicker than any other
   // band with the same unit count, even at the very top of a full bottle.
+  const shown = neckPx > 0 ? volumeBands(bands, roundPolyPx(dom.el.clientWidth, cssH), cssH, (cssH - cssH*0.008)/capacity, capacity) : bands;
+  if(dom.el.classList.contains('shape3d') || (glass3D && dom.el.classList.contains('skin-classic-default'))){
+    drawLiquid3D(ctx, shown, cssH, unitPx, sideInset, drawW, (dom.el.classList.contains('skin-round') && ACTIVE_SHAPE.ry) || 0.13);
+    return;
+  }
   let y = cssH;
-  for(let b=0; b<bands.length; b++){
-    const band = bands[b];
-    const isTop = (b === bands.length-1);
+  for(let b=0; b<shown.length; b++){
+    const band = shown[b];
+    const isTop = (b === shown.length-1);
     const bandH = band.units*unitPx;
     const topY = y-bandH;
     ctx.beginPath();
@@ -6129,7 +6334,13 @@ function drawPourStream(){
   // Never let the stream's endpoint dip below the target's own bottom -
   // it should travel straight down to the bottle's floor when empty, not
   // spill even a pixel past the drawn glass outline.
-  const rawDestY = toRect.top + toRect.height*(1-destFillFrac);
+  let rawDestY = toRect.top + toRect.height*(1-destFillFrac);
+  const td = bottleDom[pourAnim.to];
+  if(td && td.neckPx > 0){
+    const h = td.cssH - td.neckPx, cap = board.capOf(pourAnim.to), P = roundPolyPx(td.el.clientWidth, h);
+    const full = polyArea(clipHalf(P, 0, 1, h*0.008, true));
+    rawDestY = toRect.top + toRect.height*(levelForArea(P, 0, 1, full*destFillFrac)/h);
+  }
   const mg = Math.max(4, 10 * (pourAnim.ps || 1));
   const destY = Math.min(rawDestY, toRect.bottom - mg);
   // Straight down, not a diagonal connector: the stream falls from
@@ -6397,25 +6608,106 @@ function buildDefaultBottleArt(capacity){
 // stretches with capacity; neck, shoulder curve and rounded bottom keep the
 // SVG's exact shape. y=0 is where the neck meets the shoulder (top of the
 // liquid box); the neck + collar live above it in negative y.
-const ROUND_LOCAL_W = 144;
-const ROUND_NECK_EXT = 50;   // liquid layer reaches this far above the box (collar top)
-const ROUND_MOUTH_UP = 43;   // the pouring lip sits this far above the box top (mid collar)
+const SHAPES = {"round":{"id":"round","body":"M70 52 L70 88 C70 114 28 110 28 168 L28 338 Q28 376 64 376 L136 376 Q172 376 172 338 L172 168 C172 110 130 114 130 88 L130 52 Z","x0":28.0,"W":144.0,"yb":88,"za":168,"zb":338,"tmin":150,"T0":288.0,"ne":50.0,"mu":43.0,"nl":42.0,"nr":102.0,"nh":30.0,"ytop":52.0,"ex":[{"d":"M48 175 L48 330","st":"#fff","op":0.35,"w":6.0,"clip":1},{"d":"M80 62 L80 90","st":"#fff","op":0.3,"w":4.0,"clip":1}]},"conical":{"id":"conical","body":"M72 52 L72 98 C72 112 66 126 62 142 L24 336 Q18 376 56 376 L144 376 Q182 376 176 336 L138 142 C134 126 128 112 128 98 L128 52 Z","x0":23.188,"W":153.625,"yb":98,"za":142,"zb":336,"tmin":140,"T0":278.0,"ne":60.0,"mu":53.0,"nl":48.812,"nr":104.812,"nh":28.0,"ytop":52.0,"ex":[{"d":"M62 190 L44 330","st":"#fff","op":0.35,"w":6.0,"clip":1},{"d":"M80 62 L80 98","st":"#fff","op":0.3,"w":4.0,"clip":1}]},"bulb":{"id":"bulb","body":"M75 52 L75 100 C75 170 25 230 25 305 C25 350 55 376 100 376 C145 376 175 350 175 305 C175 230 125 170 125 100 L125 52 Z","x0":25.0,"W":150.0,"yb":100,"za":100,"zb":376,"tmin":170,"T0":276.0,"ne":62.0,"mu":55.0,"nl":50.0,"nr":100.0,"nh":25.0,"ytop":52.0,"ex":[{"d":"M50 270 C46 300 56 335 78 352","st":"#fff","op":0.35,"w":6.0,"clip":1},{"d":"M83 62 L83 105","st":"#fff","op":0.3,"w":4.0,"clip":1}]},"longneck":{"id":"longneck","body":"M75 40 L75 125 C75 154 42 148 42 188 L42 342 Q42 376 74 376 L126 376 Q158 376 158 342 L158 188 C158 148 125 154 125 125 L125 40 Z","x0":42.0,"W":116.0,"yb":125,"za":188,"zb":342,"tmin":160,"T0":251.0,"ne":99.0,"mu":92.0,"nl":33.0,"nr":83.0,"nh":25.0,"ytop":40.0,"ex":[{"d":"M58 195 L58 335","st":"#fff","op":0.35,"w":6.0,"clip":1},{"d":"M83 60 L83 125","st":"#fff","op":0.3,"w":4.0,"clip":1}]},"octagon":{"id":"octagon","body":"M72 52 L72 98 L48 122 L28 148 L28 346 L48 372 L152 372 L172 346 L172 148 L152 122 L128 98 L128 52 Z","x0":28.0,"W":144.0,"yb":98,"za":148,"zb":346,"tmin":150,"T0":274.0,"ne":60.0,"mu":53.0,"nl":44.0,"nr":100.0,"nh":28.0,"ytop":52.0,"ex":[{"d":"M82 165 L82 350","st":"#fff","op":0.3,"w":6.0,"clip":1},{"d":"M80 62 L80 95","st":"#fff","op":0.3,"w":4.0,"clip":1},{"d":"M28.0 120.0 L68.0 120.0 L68.0 380.0 L28.0 380.0 Z","fill":"#000","op":0.12,"clip":1},{"d":"M132.0 120.0 L172.0 120.0 L172.0 380.0 L132.0 380.0 Z","fill":"#000","op":0.18,"clip":1},{"d":"M48 122 L68 142 L132 142 L152 122 M68 142 L68 372 M132 142 L132 372 M28 148 L68 148 M132 148 L172 148","st":"#fff","op":0.5,"w":2,"clip":0}]},"wavy":{"id":"wavy","body":"M74 52 L74 92 C74 114 38 118 38 150 C38 172 56 170 56 192 C56 214 38 213 38 235 C38 257 56 255 56 277 C56 299 38 298 38 320 C38 352 50 376 80 376 L120 376 C150 376 162 352 162 320 C162 298 144 299 144 277 C144 255 162 257 162 235 C162 213 144 214 144 192 C144 170 162 172 162 150 C162 118 126 114 126 92 L126 52 Z","x0":38.0,"W":124.0,"yb":92,"za":150,"zb":320,"tmin":200,"T0":284.0,"ne":54.0,"mu":47.0,"nl":36.0,"nr":88.0,"nh":26.0,"ytop":52.0,"ex":[{"d":"M52 142 C52 165 70 170 70 192 C70 215 52 218 52 235 C52 255 70 258 70 277 C70 298 52 300 52 320 C52 340 58 352 66 362","st":"#fff","op":0.35,"w":5.0,"clip":1},{"d":"M82 62 L82 92","st":"#fff","op":0.3,"w":4.0,"clip":1},{"d":"M150 142 C150 165 132 170 132 192 C132 215 150 218 150 235 C150 255 132 258 132 277 C132 298 150 300 150 320","st":"#000","op":0.12,"w":6.0,"clip":1}]}};
+SHAPES.testtube = { id:'testtube', art:'tube',
+  body:'M40 58 L40 72 L40 140 L40 336 Q40 376 80 376 L120 376 Q160 376 160 336 L160 140 L160 72 L160 58 Z',
+  x0:40, W:120, yb:72, za:140, zb:336, tmin:190, T0:304, ne:32, mu:14, nl:0, nr:120, nh:60, ytop:58, ex:[] };
+SHAPES.tapered = {"id":"tapered","body":"M72 52 L72 98 C72 118 54 126 52 150 L26 330 Q22 376 66 376 L134 376 Q178 376 174 330 L148 150 C146 126 128 118 128 98 L128 52 Z","x0":25.75,"W":148.5,"yb":98,"za":150,"zb":330,"tmin":150,"T0":278.0,"ne":60,"mu":53,"nl":46.25,"nr":102.25,"nh":28.0,"ytop":52.0,"ex":[{"d":"M44 170 L36 320","st":"#fff","op":0.4,"w":5,"clip":1}],"ry":0.13};
+SHAPES.square = {"id":"square","body":"M74 52 L74 98 L36 118 L36 360 Q36 376 52 376 L148 376 Q164 376 164 360 L164 118 L126 98 L126 52 Z","x0":36.0,"W":128.0,"yb":98,"za":140,"zb":340,"tmin":150,"T0":278.0,"ne":60,"mu":53,"nl":38.0,"nr":90.0,"nh":26.0,"ytop":52.0,"ex":[{"d":"M50 135 L50 350","st":"#fff","op":0.4,"w":5,"clip":1},{"d":"M36 118 L164 118","st":"#fff","op":0.3,"w":1.6,"clip":1}],"ry":0.07};
+SHAPES.decorative = {"id":"decorative","body":"M74 52 L74 92 C74 108 40 108 40 140 L40 346 Q40 376 70 376 L130 376 Q160 376 160 346 L160 140 C160 108 126 108 126 92 L126 52 Z","x0":40.0,"W":120.0,"yb":92,"za":220,"zb":320,"tmin":170,"T0":284.0,"ne":54,"mu":47,"nl":34.0,"nr":86.0,"nh":26.0,"ytop":52.0,"ex":[{"d":"M52 150 L52 215","st":"#fff","op":0.4,"w":5,"clip":1},{"d":"M40 175 Q50 187 60 175 Q70 187 80 175 Q90 187 100 175 Q110 187 120 175 Q130 187 140 175 Q150 187 160 175","st":"#fff","op":0.5,"w":2.2,"clip":1},{"d":"M40 200 Q50 190 60 200 Q70 190 80 200 Q90 190 100 200 Q110 190 120 200 Q130 190 140 200 Q150 190 160 200","st":"#fff","op":0.5,"w":2.2,"clip":1},{"d":"M40 336 Q70 348 100 336 Q130 348 160 336","st":"#fff","op":0.5,"w":2.4,"clip":1}],"ry":0.13};
+// Collar rect + shine height of each supplied SVG ({x, width, shineH}); used to draw the artwork exactly.
+const SHAPE_ART = { round:[62,76,330], conical:[64,72,330], bulb:[67,66,330], longneck:[67,66,340], octagon:[64,72,330], wavy:[66,68,330], tapered:[64,72,330], square:[66,68,330], decorative:[66,68,330] };
+Object.keys(SHAPE_ART).forEach(id => { if(SHAPES[id]){ SHAPES[id].cx = SHAPE_ART[id][0]; SHAPES[id].cw = SHAPE_ART[id][1]; SHAPES[id].rh = SHAPE_ART[id][2]; } });
+/* Real 3D styles: extra copies of the six SVG bottles; the originals are untouched */
+const REAL_IDS = ['round','conical','bulb','longneck','octagon','wavy'];
+REAL_IDS.forEach(id => { if(SHAPES[id]) SHAPES['real-'+id] = Object.assign({}, SHAPES[id], { real:true }); });
+SHAPES.glossy3d = Object.assign({}, SHAPES.round, { id:'glossy3d', art:'glossy', ex:[] });
+// Bottle skins that are drawn with the shape engine below (Crystal Glass reuses 'round').
+function shapeIdForSkin(id){ return id === 'crystal-glass' ? 'round' : (SHAPES[id] ? id : null); }
+let glass3D = true;
+let glass3D2 = false;
+try{ glass3D2 = localStorage.getItem('watersort_glass3d2_v1') === '1'; }catch(e){}
+try{ if(localStorage.getItem('watersort_bottle_skin_v1') === 'glossy3d') localStorage.setItem('watersort_bottle_skin_v1', 'round'); }catch(e){}   // 3D glass look (curved liquid layers, glossy glass); player can switch it off
+try{ glass3D = localStorage.getItem('watersort_glass3d_v1') !== '0'; }catch(e){}
+function is3DActive(){
+  let id = 'classic'; try{ id = selectedBottleSkin; }catch(e){}
+  return (glass3D2 && !!shapeIdForSkin(id)) || id === 'glossy3d' || (!!SHAPES[id] && (glass3D || glass3D2 || !!SHAPES[id].real));
+}
+let ACTIVE_SHAPE = SHAPES.round;
+let ROUND_LOCAL_W = 144;
+let ROUND_NECK_EXT = 50;   // liquid layer reaches this far above the box (collar top)
+let ROUND_MOUTH_UP = 43;   // the pouring lip sits this far above the box top (mid collar)
+let ROUND_NECK_HALF = 30;  // half of the neck's width
+const _roundTiltCache = {};
+function setActiveShape(skinId){
+  const id = shapeIdForSkin(skinId) || 'round';
+  if(ACTIVE_SHAPE && ACTIVE_SHAPE.id === id && ROUND_LOCAL_W === ACTIVE_SHAPE.W) return;
+  const S = SHAPES[id]; ACTIVE_SHAPE = S;
+  ROUND_LOCAL_W = S.W; ROUND_NECK_EXT = S.ne; ROUND_MOUTH_UP = S.mu; ROUND_NECK_HALF = S.nh;
+  for(const k in _roundTiltCache) delete _roundTiltCache[k];
+  const rs = document.documentElement.style;
+  rs.setProperty('--neck-ratio', (S.ne/S.W).toFixed(6));
+  rs.setProperty('--mouth-ratio', (S.mu/S.W).toFixed(6));
+}
+// Neck height in px for the current skin (0 for skins without a real neck).
+function curSkinId(){ try{ return selectedBottleSkin; }catch(e){ return 'classic'; } }
+function activeNeckPx(bottleW){
+  return shapeIdForSkin(curSkinId()) ? bottleW*ACTIVE_SHAPE.ne/ACTIVE_SHAPE.W : 0;
+}
 
-// Interior of the round bottle (neck + shoulder + body) as a polygon in the
+// ---- Shape engine -------------------------------------------------------
+// Every neck-style bottle is one SVG body path (the supplied artwork). Only a
+// "stretch zone" of the body grows with capacity; the neck, shoulder and the
+// rounded bottom keep the artwork's exact shape. Local units = the SVG's own
+// units, x from the body's left edge, y=0 where the neck meets the shoulder.
+const _shapeParsed = {};
+function parseShapePath(d){
+  const t = d.match(/[MLCQZ]|-?\d*\.?\d+/g), out = []; let i = 0;
+  while(i < t.length){
+    const c = t[i++];
+    if(c === 'Z'){ out.push({c, p:[]}); continue; }
+    const n = c === 'C' ? 3 : c === 'Q' ? 2 : 1, p = [];
+    for(let k=0;k<n;k++){ p.push([+t[i], +t[i+1]]); i += 2; }
+    out.push({c, p});
+  }
+  return out;
+}
+function shapeCmds(S){ return _shapeParsed[S.id] || (_shapeParsed[S.id] = parseShapePath(S.body)); }
+function shapeTotalH(S, W, H){ return Math.max(S.tmin, H*S.W/W); }
+function shapeMapY(S, T){
+  const extra = T - S.T0, zl = S.zb - S.za, k = (zl+extra)/zl;
+  return y => y <= S.za ? y : (y >= S.zb ? y+extra : S.za + (y-S.za)*k);
+}
+// Body commands in local coordinates for total body height T.
+function shapeLocalCmds(S, T){
+  const f = shapeMapY(S, T);
+  return shapeCmds(S).map(m => ({c:m.c, p:m.p.map(q => [q[0]-S.x0, f(q[1])-S.yb])}));
+}
+function cmdsToStr(cm, fn){ return cm.map(m => m.c + m.p.map(q => fn(q[0], q[1])).join(' ')).join(' '); }
+function sampleCmds(cm){
+  const pts = []; let cur = null;
+  for(const m of cm){
+    if(m.c === 'M' || m.c === 'L'){ cur = m.p[0]; pts.push(cur); }
+    else if(m.c === 'C'){
+      const [a,b,c] = m.p;
+      for(let k=1;k<=12;k++){ const t=k/12, u=1-t; pts.push([u*u*u*cur[0]+3*u*u*t*a[0]+3*u*t*t*b[0]+t*t*t*c[0], u*u*u*cur[1]+3*u*u*t*a[1]+3*u*t*t*b[1]+t*t*t*c[1]]); }
+      cur = c;
+    } else if(m.c === 'Q'){
+      const [a,b] = m.p;
+      for(let k=1;k<=8;k++){ const t=k/8, u=1-t; pts.push([u*u*cur[0]+2*u*t*a[0]+t*t*b[0], u*u*cur[1]+2*u*t*a[1]+t*t*b[1]]); }
+      cur = b;
+    }
+  }
+  return pts;
+}
+
+// Interior of the bottle (neck + shoulder + body) as a polygon in the
 // liquid canvas' box-local px (y=0 is the box top, the neck is at y<0).
 function roundPolyPx(W, H){
-  const u = W/ROUND_LOCAL_W, T = H/u, E = T-38;
-  const bez = (p0,p1,p2,p3,n) => { const o=[]; for(let k=1;k<=n;k++){ const t=k/n, m=1-t; o.push([m*m*m*p0[0]+3*m*m*t*p1[0]+3*m*t*t*p2[0]+t*t*t*p3[0], m*m*m*p0[1]+3*m*m*t*p1[1]+3*m*t*t*p2[1]+t*t*t*p3[1]]); } return o; };
-  const quad = (p0,p1,p2,n) => { const o=[]; for(let k=1;k<=n;k++){ const t=k/n, m=1-t; o.push([m*m*p0[0]+2*m*t*p1[0]+t*t*p2[0], m*m*p0[1]+2*m*t*p1[1]+t*t*p2[1]]); } return o; };
-  let pts = [[42,-ROUND_MOUTH_UP],[42,0]];
-  pts = pts.concat(bez([42,0],[42,26],[0,22],[0,80],12));
-  pts.push([0,E]);
-  pts = pts.concat(quad([0,E],[0,T],[36,T],8));
-  pts.push([108,T]);
-  pts = pts.concat(quad([108,T],[144,T],[144,E],8));
-  pts.push([144,80]);
-  pts = pts.concat(bez([144,80],[144,22],[102,26],[102,0],12));
-  pts.push([102,-ROUND_MOUTH_UP]);
+  const S = ACTIVE_SHAPE, u = W/S.W, T = shapeTotalH(S, W, H);
+  const pts = sampleCmds(shapeLocalCmds(S, T));
+  pts[0] = [S.nl, -ROUND_MOUTH_UP];
+  pts[pts.length-1] = [S.nr, -ROUND_MOUTH_UP];
   return pts.map(q => [q[0]*u, q[1]*u]);
 }
 // Same level-surface idea as drawTiltedLiquid, but for the real bottle
@@ -6426,7 +6718,7 @@ function drawTiltedLiquidPoly(ctx, bands, capacity, P, boxH, unitPx, tiltDeg, re
   let cum = 0;
   const levels = bands.map(b => {
     cum += b.units;
-    const target = polyArea(clipHalf(P, 0, 1, boxH - cum*unitPx, true));
+    const target = polyArea(clipHalf(P, 0, 1, boxH - capacity*unitPx, true))*Math.min(1, cum/capacity);
     return levelForArea(P, sn, cs, target);
   });
   if(reach > 0 && levels.length){
@@ -6468,13 +6760,12 @@ function drawTiltedLiquidPoly(ctx, bands, capacity, P, boxH, unitPx, tiltDeg, re
 // the mouth lip - i.e. the angle where pouring really starts. As layers
 // leave, this angle grows, which keeps the surface at the mouth right to
 // the end of the pour.
-const _roundTiltCache = {};
 function roundTiltNeed(W, H, units, capacity){
-  const key = (W|0)+'_'+(H|0)+'_'+capacity+'_'+Math.round(units*40);
+  const key = ACTIVE_SHAPE.id+'_'+(W|0)+'_'+(H|0)+'_'+capacity+'_'+Math.round(units*40);
   if(_roundTiltCache[key] !== undefined) return _roundTiltCache[key];
   const u = W/ROUND_LOCAL_W, P = roundPolyPx(W, H), unitPx = (H - H*0.008)/capacity;
   const target = polyArea(clipHalf(P, 0, 1, H - units*unitPx, true));
-  const lx = 102*u, ly = -ROUND_MOUTH_UP*u;
+  const lx = ACTIVE_SHAPE.nr*u, ly = -ROUND_MOUTH_UP*u;
   const gap = (deg) => { const t = deg*Math.PI/180, sn = Math.sin(t), cs = Math.cos(t); return levelForArea(P, sn, cs, target) - (lx*sn + ly*cs); };
   let r = 88;
   if(target > 0.5 && gap(88) <= 0){
@@ -6487,23 +6778,30 @@ function roundTiltNeed(W, H, units, capacity){
 }
 
 function computeRoundBottleGeom(capacity){
+  const S = ACTIVE_SHAPE, NE = S.ne, Wl = S.W;
   const H = SEG_H_PX*Math.max(3, capacity);
   const W = Math.max(1, BOTTLE_W_PX);
-  const total = Math.max(150, H*ROUND_LOCAL_W/W);
-  const E = +(total-38).toFixed(2);
-  const T = +total.toFixed(2);
-  const body = `M42 -36 L42 0 C42 26 0 22 0 80 L0 ${E} Q0 ${T} 36 ${T} L108 ${T} Q144 ${T} 144 ${E} L144 80 C144 22 102 26 102 0 L102 -36 Z`;
-  const fx = (v) => +(v/ROUND_LOCAL_W).toFixed(6);
+  const T = +shapeTotalH(S, W, H).toFixed(2);
+  const cm = shapeLocalCmds(S, T);
+  const r2 = v => +v.toFixed(2);
+  const body = cmdsToStr(cm, (x,y) => r2(x)+' '+r2(y)) + '';
+  const fx = (v) => +(v/Wl).toFixed(6);
   const fy = (v) => +(v/T).toFixed(6);
-  const top = -0.4*T;
-  const outer = `M${fx(30)},${fy(top)} L${fx(114)},${fy(top)} L${fx(114)},${fy(-34)} L${fx(102)},${fy(-34)} L${fx(102)},0 C${fx(102)},${fy(26)} ${fx(144)},${fy(22)} ${fx(144)},${fy(80)} L${fx(144)},${fy(E)} Q${fx(144)},1 ${fx(108)},1 L${fx(36)},1 Q0,1 0,${fy(E)} L0,${fy(80)} C0,${fy(22)} ${fx(42)},${fy(26)} ${fx(42)},0 L${fx(42)},${fy(-34)} L${fx(30)},${fy(-34)} Z`;
+  const mid = cm.slice(2, cm.length-2);   // body without the two neck strokes
+  const top = Math.min(-0.4*T, -(NE+12)), cb = -(NE-16);
+  const ch = S.nh*1.37, cxL = Wl/2 - ch, cxR = Wl/2 + ch;
+  const outer = `M${fx(cxL)},${fy(top)} L${fx(cxL)},${fy(cb)} L${fx(S.nl)},${fy(cb)} L${fx(S.nl)},0 `
+    + cmdsToStr(mid, (x,y) => fx(x)+','+fy(y))
+    + ` L${fx(S.nr)},0 L${fx(S.nr)},${fy(cb)} L${fx(cxR)},${fy(cb)} L${fx(cxR)},${fy(top)} Z`;
   // The liquid layer covers the box AND the neck above it (so a tipped
   // bottle's liquid can climb into the neck up to the mouth). Its box is
-  // ROUND_NECK_EXT units taller, so y is normalised over (T + ROUND_NECK_EXT).
-  const TW = T + ROUND_NECK_EXT;
-  const gy = (v) => +((v+ROUND_NECK_EXT)/TW).toFixed(6);
-  const inner = `M${fx(42)},0 L${fx(42)},${gy(0)} C${fx(42)},${gy(26)} 0,${gy(22)} 0,${gy(80)} L0,${gy(E)} Q0,1 ${fx(36)},1 L${fx(108)},1 Q${fx(144)},1 ${fx(144)},${gy(E)} L${fx(144)},${gy(80)} C${fx(144)},${gy(22)} ${fx(102)},${gy(26)} ${fx(102)},${gy(0)} L${fx(102)},0 Z`;
-  return { total: T, E, body, outer, inner };
+  // NE units taller, so y is normalised over (T + NE).
+  const TW = T + NE;
+  const gy = (v) => +((v+NE)/TW).toFixed(6);
+  const inner = `M${fx(S.nl)},0 L${fx(S.nl)},${gy(0)} `
+    + cmdsToStr(mid, (x,y) => fx(x)+','+gy(y))
+    + ` L${fx(S.nr)},${gy(0)} L${fx(S.nr)},0 Z`;
+  return { total: T, body, outer, inner, cm };
 }
 function updateRoundBottleClip(capacity){
   const g = computeRoundBottleGeom(capacity);
@@ -6512,28 +6810,135 @@ function updateRoundBottleClip(capacity){
   if(o) o.setAttribute('d', g.outer);
   if(i) i.setAttribute('d', g.inner);
 }
+let _shapeArtSeq = 0;
 function buildRoundBottleArt(capacity){
+  const S = ACTIVE_SHAPE, NE = S.ne, Wl = S.W;
+  const bright = glass3D2 && !!shapeIdForSkin(curSkinId());
+  const glossy = !bright && (S.art === 'glossy' || is3DActive());
+  const svgStyle = !bright && !glossy && S.art !== 'tube' && curSkinId() !== 'crystal-glass' && S.cw;
   const g = computeRoundBottleGeom(capacity);
+  const f = shapeMapY(S, g.total);
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'ps-round-art');
-  svg.setAttribute('viewBox', `-3 -54 150 ${+(g.total+57).toFixed(2)}`);
+  const pad = 4, vbH = g.total + NE + pad + 3;
+  svg.setAttribute('viewBox', `-3 ${-(NE+pad)} ${Wl+6} ${+vbH.toFixed(2)}`);
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
-  svg.style.left = (-3/ROUND_LOCAL_W*100)+'%';
-  svg.style.width = (150/ROUND_LOCAL_W*100)+'%';
-  svg.style.top = (-54/g.total*100)+'%';
-  svg.style.height = ((g.total+57)/g.total*100)+'%';
-  const mk = (tag, attrs) => { const e = document.createElementNS(SVG_NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  mk('path', { d:g.body, 'class':'ps-body-path', fill:'url(#psGlassFill)', stroke:'#F2F5FC', 'stroke-width':'3', 'stroke-linejoin':'round' });
-  mk('path', { d:`M20 87 L20 ${+(g.total-46).toFixed(2)}`, fill:'none', stroke:'#fff', 'stroke-opacity':'0.35', 'stroke-width':'6', 'stroke-linecap':'round' });
-  mk('path', { d:'M52 -26 L52 2', fill:'none', stroke:'#fff', 'stroke-opacity':'0.3', 'stroke-width':'4', 'stroke-linecap':'round' });
+  svg.style.left = (-3/Wl*100)+'%';
+  svg.style.width = ((Wl+6)/Wl*100)+'%';
+  svg.style.top = (-(NE+pad)/g.total*100)+'%';
+  svg.style.height = (vbH/g.total*100)+'%';
+  const mk = (parent, tag, attrs) => { const e = document.createElementNS(SVG_NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const cid = 'shc' + (++_shapeArtSeq);
+  const defs = mk(svg, 'defs', {});
+  mk(mk(defs, 'clipPath', { id:cid }), 'path', { d:g.body });
+  // Glossy bottles get a flared glass lip; the body outline starts below it (no stubs poking out).
+  const flare = glossy && S.art !== 'tube';
+  const lipCy = -(NE-1), flareBot = lipCy + 24;
+  mk(mk(defs, 'clipPath', { id:cid+'x' }), 'rect', { x:-20, y:flareBot-1, width:Wl+40, height:g.total + NE + 60 });
+  const cutAt = flare ? { 'clip-path':'url(#'+cid+'x)' } : {};
+  if(!svgStyle) mk(svg, 'path', Object.assign({ d:g.body, 'class':'ps-body-path', fill:'url(#psGlassFill)', stroke:'#F2F5FC', 'stroke-width':'3', 'stroke-linejoin':'round' }, cutAt));
+  // Artwork details (highlights, facets, wave shading): same y-stretch as the body.
+  const exPath = d => cmdsToStr(parseShapePath(d).map(m => ({c:m.c, p:m.p.map(q => [q[0]-S.x0, f(q[1])-S.yb])})), (x,y) => +x.toFixed(2)+' '+(+y.toFixed(2)));
+  const gIn = mk(svg, 'g', { 'clip-path':'url(#'+cid+')' });
+  if(bright){
+    const Wd = S.W, H = g.total;
+    const ys = (g.body.match(/-?[\d.]+/g) || []).map(Number).filter((v,i) => i % 2 === 1);
+    const ty = Math.min(...ys), by = Math.max(...ys);
+    const grad = (id, tag, at, stops) => { const e = mk(defs, tag, Object.assign({ id:id+cid }, at)); stops.forEach(t => mk(e, 'stop', { offset:t[0], 'stop-color':t[1], 'stop-opacity':t[2] })); return 'url(#'+id+cid+')'; };
+    /* round (cylinder) light: dark edges, bright left-of-centre */
+    mk(svg, 'path', { d:g.body, fill:grad('cy','linearGradient',{x1:0,y1:0,x2:1,y2:0},[['0','#020b1e','.75'],['.12','#020b1e','.35'],['.3','#fff','.2'],['.46','#fff','0'],['.72','#020b1e','.12'],['.92','#020b1e','.55'],['1','#020b1e','.7']]) });
+    /* glass wall thickness that follows the shape */
+    [['#bfe6ff','.12',10],['#e8f8ff','.18',5],['#fff','.24',2]].forEach(t => mk(gIn, 'path', { d:g.body, fill:'none', stroke:t[0], 'stroke-opacity':t[1], 'stroke-width':t[2], 'stroke-linejoin':'round' }));
+    const soft = grad('hl','radialGradient',{},[['0','#fff','.45'],['.5','#fff','.18'],['1','#fff','0']]);
+    mk(gIn, 'ellipse', { cx:Wd*0.24, cy:H*0.55, rx:Wd*0.1, ry:H*0.4, fill:soft });
+    mk(gIn, 'ellipse', { cx:Wd*0.82, cy:H*0.66, rx:Wd*0.05, ry:H*0.27, fill:soft, opacity:'.6' });
+    /* thick glass base */
+    mk(gIn, 'ellipse', { cx:Wd/2, cy:by-3, rx:Wd*0.46, ry:Wd*0.11, fill:'#bfe6ff', 'fill-opacity':'.28' });
+    mk(svg, 'path', { d:g.body, fill:'none', stroke:grad('ed','linearGradient',{x1:0,y1:0,x2:1,y2:0},[['0','#fff','1'],['.5','#8fc4e8','.7'],['1','#e8f8ff','.95']]), 'stroke-width':'3.5', 'stroke-linejoin':'round' });
+    mk(svg, 'ellipse', { cx:S.W/2, cy:ty+2, rx:(S.nr-S.nl)/2+6, ry:7, fill:'#06121f', 'fill-opacity':'.6', stroke:'#f2fbff', 'stroke-width':'4' });
+    mk(svg, 'path', { 'class':'ps-select-outline', d:g.body, fill:'none', 'stroke-width':'4', 'stroke-linejoin':'round' });
+    return svg;
+  }
+  if(S.real){
+    mk(gIn, 'path', { d:g.body, fill:'none', stroke:'#dff4ff', 'stroke-opacity':'.38', 'stroke-width':'15', 'stroke-linejoin':'round' });
+    mk(gIn, 'path', { d:g.body, fill:'none', stroke:'#fff', 'stroke-opacity':'.45', 'stroke-width':'6', transform:'translate('+(S.W*0.14)+' 0)' });
+  }
+  S.ex.forEach(e => {
+    if(glossy && S.id !== 'glossy3d' && e.clip && !e.fill && !/^(tapered|square|decorative)$/.test(S.id) && e.w <= 6 && e.op >= .3 && e.op <= .4 && e.w >= 4) return;
+    const at = e.fill ? { d:exPath(e.d), fill:e.fill, 'fill-opacity':e.op } : { d:exPath(e.d), fill:'none', stroke:e.st, 'stroke-opacity':e.op, 'stroke-width':e.w, 'stroke-linecap':'round', 'stroke-linejoin':'round' };
+    mk(e.clip ? gIn : svg, 'path', at);
+  });
+  if(svgStyle){
+    /* Normal bottle = the supplied SVG artwork, stretched only in its middle zone. */
+    mk(svg, 'path', { d:g.body, fill:'#fff', 'fill-opacity':'.04', 'pointer-events':'none' });
+    svg.insertBefore(svg.lastChild, svg.firstChild.nextSibling);   // keep it under the clipped group
+    const yTop = f(S.ytop) - S.yb, shineH = f(S.ytop + S.rh) - f(S.ytop);
+    const sg = mk(defs, 'linearGradient', { id:'sg'+cid, x1:0, x2:1, y1:0, y2:0 });
+    const wavy = S.id === 'wavy';
+    mk(sg, 'stop', { offset:0, 'stop-color':'#fff', 'stop-opacity':wavy ? .24 : .22 });
+    mk(sg, 'stop', { offset:.5, 'stop-color':'#fff', 'stop-opacity':0 });
+    mk(sg, 'stop', { offset:1, 'stop-color':'#000', 'stop-opacity':wavy ? .14 : .10 });
+    // (the clipped group was created above and sits right after the fill)
+    mk(gIn, 'rect', { x:-S.x0, y:yTop, width:200, height:shineH, fill:'url(#sg'+cid+')' });
+    gIn.insertBefore(gIn.lastChild, gIn.firstChild);               // shine goes under the highlight strokes
+    mk(svg, 'path', { 'class':'ps-body-path', d:g.body, fill:'none', stroke:'#fff', 'stroke-width':'3', 'stroke-linejoin':'round' });
+    mk(svg, 'rect', { x:S.cx - S.x0, y:-S.ne, width:S.cw, height:14, rx:4, fill:'#0b2239', stroke:'#fff', 'stroke-width':'3' });
+    mk(svg, 'line', { x1:S.nl, y1:-S.ne+7, x2:S.nr, y2:-S.ne+7, stroke:'#fff', 'stroke-opacity':'.4', 'stroke-width':'2' });
+    mk(svg, 'path', { 'class':'ps-select-outline', d:g.body, fill:'none', 'stroke-width':'4', 'stroke-linejoin':'round' });
+    return svg;
+  }
+  if(S.art === 'tube'){
+    /* Test tube: thick glass wall over the liquid, flat open rim and a small stopper tab on top. */
+    mk(gIn, 'path', { d:g.body, fill:'none', stroke:'#2a3c50', 'stroke-opacity':'.9', 'stroke-width':'11', 'stroke-linejoin':'round' });
+    mk(gIn, 'path', { d:g.body, fill:'none', stroke:'#9fb4c9', 'stroke-opacity':'.35', 'stroke-width':'1.6', 'stroke-linejoin':'round', transform:'translate(0 0)' });
+    if(glossy){ mk(svg, 'path', { d:g.body, fill:'none', stroke:'#35c4ff', 'stroke-opacity':'.28', 'stroke-width':'8', 'stroke-linejoin':'round' }); mk(svg, 'path', { d:g.body, fill:'none', stroke:'#7be0ff', 'stroke-width':'2.6', 'stroke-linejoin':'round' }); }
+    mk(svg, 'rect', { x:Wl/2-19, y:-NE+1, width:38, height:17, rx:5, fill:'#0f2234', stroke:'#8196ac', 'stroke-width':'2.4' });
+    mk(svg, 'path', { 'class':'ps-select-outline', d:g.body, fill:'none', 'stroke-width':'4', 'stroke-linejoin':'round' });
+    return svg;
+  }
+  if(glossy){
+    /* Glossy 3D glass: glowing cyan edge, soft inner shade and long specular streaks. */
+    mk(svg, 'path', Object.assign({ d:g.body, fill:'none', stroke:'#35c4ff', 'stroke-opacity':'.28', 'stroke-width':'8', 'stroke-linejoin':'round' }, cutAt));
+    mk(gIn, 'path', { d:g.body, fill:'none', stroke:'#0b2a55', 'stroke-opacity':'.45', 'stroke-width':'14', 'stroke-linejoin':'round' });
+    mk(svg, 'path', Object.assign({ d:g.body, fill:'none', stroke:'#7be0ff', 'stroke-width':'2.6', 'stroke-linejoin':'round' }, cutAt));
+    mk(svg, 'rect', { x:11, y:g.total*0.12, width:7, height:g.total*0.62, rx:3.5, fill:'#fff', 'fill-opacity':'.55' });
+    mk(svg, 'rect', { x:Wl-17, y:g.total*0.2, width:4, height:g.total*0.34, rx:2, fill:'#fff', 'fill-opacity':'.28' });
+    mk(svg, 'rect', { x:S.nl+6, y:flareBot+3, width:4, height:Math.max(8, NE*0.3), rx:2, fill:'#fff', 'fill-opacity':'.5' });
+    const sg = mk(defs, 'linearGradient', { id:'cy'+cid, x1:0, y1:0, x2:1, y2:0 });
+    [['0','#031230','.6'],['.3','#031230','0'],['.65','#031230','0'],['1','#031230','.65']].forEach(t => mk(sg, 'stop', { offset:t[0], 'stop-color':t[1], 'stop-opacity':t[2] }));
+    mk(svg, 'path', Object.assign({ d:g.body, fill:'url(#cy'+cid+')', 'pointer-events':'none' }, cutAt));
+  }
+  if(flare){
+    /* Flared, see-through glass lip like the reference art. */
+    const cx = Wl/2, lh = S.nh*1.6, nl = S.nl, nr = S.nr, ty = lipCy, by = flareBot;
+    const gH = 'lh'+cid, gV = 'lv'+cid;
+    const lgH = mk(defs, 'linearGradient', { id:gH, x1:0, y1:0, x2:1, y2:0 });
+    [['0','#d6f6ff','.9'],['.35','#7fd4ff','.55'],['.75','#4a8cf0','.55'],['1','#6a62ff','.7']].forEach(t => mk(lgH, 'stop', { offset:t[0], 'stop-color':t[1], 'stop-opacity':t[2] }));
+    const lgV = mk(defs, 'linearGradient', { id:gV, x1:0, y1:0, x2:0, y2:1 });
+    [['0','#0a1c4a','0'],['.55','#0a1c4a','.1'],['1','#0a1c4a','.55']].forEach(t => mk(lgV, 'stop', { offset:t[0], 'stop-color':t[1], 'stop-opacity':t[2] }));
+    const fl = `M${cx-lh} ${ty} C${cx-lh} ${ty+14} ${nl} ${by-12} ${nl} ${by} L${nr} ${by} C${nr} ${by-12} ${cx+lh} ${ty+14} ${cx+lh} ${ty} Z`;
+    mk(svg, 'path', { d:fl, fill:'url(#'+gH+')', 'fill-opacity':'.55' });
+    mk(svg, 'path', { d:fl, fill:'url(#'+gV+')' });
+    mk(svg, 'path', { d:`M${cx-lh} ${ty} C${cx-lh} ${ty+14} ${nl} ${by-12} ${nl} ${by}`, fill:'none', stroke:'#9fe8ff', 'stroke-width':'2.8', 'stroke-linecap':'round' });
+    mk(svg, 'path', { d:`M${cx+lh} ${ty} C${cx+lh} ${ty+14} ${nr} ${by-12} ${nr} ${by}`, fill:'none', stroke:'#7aa6ff', 'stroke-width':'2.8', 'stroke-linecap':'round' });
+    mk(svg, 'ellipse', { cx:cx, cy:ty, rx:lh, ry:7.5, fill:'#0c2a6a', 'fill-opacity':'.38', stroke:'#c9f4ff', 'stroke-width':'3' });
+    mk(svg, 'ellipse', { cx:cx, cy:ty+.5, rx:lh*0.85, ry:5.2, fill:'none', stroke:'#fff', 'stroke-opacity':'.55', 'stroke-width':'1.3' });
+    mk(svg, 'path', { d:`M${cx-lh+1} ${ty+3} Q${cx} ${ty+14} ${cx+lh-1} ${ty+3}`, fill:'none', stroke:'#6fe6ff', 'stroke-width':'2.6', 'stroke-linecap':'round' });
+    mk(svg, 'path', { d:`M${cx-lh*0.8} ${ty+1.5} Q${cx} ${ty+8.5} ${cx+lh*0.8} ${ty+1.5}`, fill:'none', stroke:'#fff', 'stroke-opacity':'.8', 'stroke-width':'1.8', 'stroke-linecap':'round' });
+    mk(svg, 'path', { d:`M${cx-lh+4} ${ty+5} C${cx-lh+5} ${ty+12} ${nl-2} ${by-8} ${nl-1} ${by-3}`, fill:'none', stroke:'#fff', 'stroke-opacity':'.7', 'stroke-width':'2.4', 'stroke-linecap':'round' });
+    mk(svg, 'path', Object.assign({ 'class':'ps-select-outline', d:g.body, fill:'none', 'stroke-width':'4', 'stroke-linejoin':'round' }, cutAt));
+    return svg;
+  }
   /* Sculpted open glass mouth: outer collar, dark inner opening and a bright front lip. */
-  mk('path', { d:'M31 -48 Q31 -54 39 -54 H105 Q113 -54 113 -48 L111 -37 Q110 -33 104 -33 H40 Q34 -33 33 -37 Z', fill:'url(#psGlassFill)', stroke:'#9BE4FF', 'stroke-width':'2.6', 'stroke-linejoin':'round' });
-  mk('ellipse', { cx:'72', cy:'-49', rx:'39', ry:'7.2', fill:'#071629', stroke:'#EAF8FF', 'stroke-width':'2.5' });
-  mk('ellipse', { cx:'72', cy:'-49', rx:'30.5', ry:'3.7', fill:'#173B5C', stroke:'#65BDEB', 'stroke-width':'1.3' });
-  mk('path', { d:'M35 -39 Q72 -31 109 -39', fill:'none', stroke:'#F4FCFF', 'stroke-opacity':'.92', 'stroke-width':'2.4', 'stroke-linecap':'round' });
-  mk('path', { d:'M40 -45 Q72 -51 104 -45', fill:'none', stroke:'#B7E9FF', 'stroke-opacity':'.65', 'stroke-width':'1.3', 'stroke-linecap':'round' });
-  mk('path', { 'class':'ps-select-outline', d:g.body, fill:'none', 'stroke-width':'4', 'stroke-linejoin':'round' });
+  const sc = S.nh/30, cx = Wl/2, dy = NE-50;
+  const col = str => str.replace(/(-?\d+\.?\d*) (-?\d+\.?\d*)/g, (m,x,y) => +(cx+(+x-72)*sc).toFixed(2)+' '+(+y-dy));
+  mk(svg, 'path', { d:col('M31 -48 Q31 -54 39 -54 L105 -54 Q113 -54 113 -48 L111 -37 Q110 -33 104 -33 L40 -33 Q34 -33 33 -37 Z'), fill:'url(#psGlassFill)', stroke:'#9BE4FF', 'stroke-width':'2.6', 'stroke-linejoin':'round' });
+  mk(svg, 'ellipse', { cx:cx, cy:-49-dy, rx:+(39*sc).toFixed(2), ry:'7.2', fill:'#071629', stroke:'#EAF8FF', 'stroke-width':'2.5' });
+  mk(svg, 'ellipse', { cx:cx, cy:-49-dy, rx:+(30.5*sc).toFixed(2), ry:'3.7', fill:'#173B5C', stroke:'#65BDEB', 'stroke-width':'1.3' });
+  mk(svg, 'path', { d:col('M35 -39 Q72 -31 109 -39'), fill:'none', stroke:'#F4FCFF', 'stroke-opacity':'.92', 'stroke-width':'2.4', 'stroke-linecap':'round' });
+  mk(svg, 'path', { d:col('M40 -45 Q72 -51 104 -45'), fill:'none', stroke:'#B7E9FF', 'stroke-opacity':'.65', 'stroke-width':'1.3', 'stroke-linecap':'round' });
+  mk(svg, 'path', { 'class':'ps-select-outline', d:g.body, fill:'none', 'stroke-width':'4', 'stroke-linejoin':'round' });
   return svg;
 }
 
@@ -6695,10 +7100,20 @@ function buildBossBottleArt(){
   return svg;
 }
 
+// Re-fit bottles whenever the board's slot changes size (status text, banner, rotation).
+if(window.ResizeObserver){
+  let roT = null;
+  new ResizeObserver(() => {
+    clearTimeout(roT);
+    roT = setTimeout(() => { try{ if(board && board.bottles) updateBottleSizing(board.bottles.length); }catch(e){} }, 60);
+  }).observe(boardEl);
+}
+
 function render(){
   const bossOn = bossActive();
   document.body.classList.toggle('boss-mode', bossOn);
   if(bossOn) ensureBossChrome();
+  setActiveShape(selectedBottleSkin);
   updateBottleSizing(board.bottles.length);
   const bossNormal = bossOn ? board.bottles.map((b, k) => k).filter(k => k !== board.bigIdx) : [];
   const bossRows = Math.max(1, Math.ceil(Math.ceil(bossNormal.length / 2) / 2));
@@ -6722,10 +7137,14 @@ function render(){
   board.bottles.forEach((bt, i) => {
     const el = document.createElement('div');
     el.className = 'bottle';
-    if(selectedBottleSkin && selectedBottleSkin !== 'classic') el.classList.add('skin-'+selectedBottleSkin);
+    if(SHAPES[selectedBottleSkin] && selectedBottleSkin !== 'round'){
+      /* Neck-style bottles (conical, bulb, long neck, octagon, wavy) share the round bottle's shape engine. */
+      el.classList.add('skin-round', 'skin-shape-'+selectedBottleSkin);
+    } else if(selectedBottleSkin && selectedBottleSkin !== 'classic') el.classList.add('skin-'+selectedBottleSkin);
     else el.classList.add('skin-classic-default');
     /* Crystal Glass reuses the round bottle's tested liquid/pour geometry. */
     if(selectedBottleSkin === 'crystal-glass') el.classList.add('skin-round');
+    if(is3DActive()) el.classList.add('shape3d');
     const isBig = bossOn && i === board.bigIdx;
     if(isBig){
       Array.from(el.classList).filter(c => c.indexOf('skin-') === 0).forEach(c => el.classList.remove(c));
@@ -6740,8 +7159,7 @@ function render(){
     if(veiled) el.classList.add('mystery');
 
     if(bt.locked>0){
-      const badge = document.createElement('div');
-      badge.className='lock-badge'; badge.innerHTML='<span class="custom-game-icon custom-icon-shield" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ck-shield"/></svg></span>'; el.appendChild(badge);
+      /* chains + padlock already show it is locked: no shield badge */
     } else if(bt.frozen>0){
       const badge = document.createElement('div');
       badge.className='lock-badge'; badge.innerHTML=gi('freeze'); el.appendChild(badge);
@@ -6807,6 +7225,7 @@ function render(){
       const lk = document.createElement('div');
       lk.className = 'lock-layer';
       lk.innerHTML = lockArtHTML();
+      if(el.classList.contains('skin-round')) lk.style.clipPath = 'polygon(' + roundPolyPx(100, 100).map(p => (Array.isArray(p) ? p[0]+'% '+p[1]+'%' : p.x+'% '+p.y+'%')).join(',') + ')';
       el.appendChild(lk);
     }
     if(bt.frozen>0){
@@ -6819,7 +7238,8 @@ function render(){
     spoutMarker.className = 'spout-marker';
     el.appendChild(spoutMarker);
 
-    el.addEventListener('click', () => onBottleClick(i));
+    el.addEventListener('pointerdown', e => { if(e.isPrimary && e.button === 0) tapBottle(i); });
+    el.addEventListener('click', e => { if(e.detail === 0 && !e.isTrusted) tapBottle(i); });
     if(bossOn){
       if(isBig){
         el.style.gridColumn = '3'; el.style.gridRow = '1 / span ' + bossRows;
@@ -6909,6 +7329,20 @@ function maybeStartTutorial(){
   setTimeout(() => { if(tutorialStep) endTutorial(); }, 20000);
 }
 
+/* taps made while a pour is running are remembered (max 2) instead of being lost */
+let queuedTaps = [];
+function tapBottle(i){
+  if(!animating){ onBottleClick(i); return; }
+  if(queuedTaps.length >= 2) return;
+  queuedTaps.push(i);
+  if(queuedTaps.length > 1) return;
+  const b = board;
+  (function wait(){
+    if(animating) return requestAnimationFrame(wait);
+    const q = queuedTaps; queuedTaps = [];
+    if(board === b) q.forEach(n => tapBottle(n));
+  })();
+}
 function onBottleClick(i){
   if(animating) return;
   clearHint();
@@ -7430,6 +7864,7 @@ function onLevelSolved(){
           }
         }
 
+        setupDoubleCoins(coinsEarned, gameMode);
         statusEl.textContent = isChallenge ? 'Challenge Complete!' : 'Solved!';
         statusEl.className = 'win';
         if(earnedCoins && coinsEarned) modeStatBump(gameMode, 'coins', coinsEarned);
@@ -7438,6 +7873,7 @@ function onLevelSolved(){
         winDetail.textContent = detailParts.join('  ·  ');
         document.getElementById('btn-continue').textContent = gameMode === 'daily' ? 'Back to Home' : 'Next Level';
         bumpMission('winLevels', 1);
+        if(earnedCoins) addPassXP(20); // first clear only, so replays can't farm XP
         modeStatBump(gameMode, 'wins', 1);
         if(gameMode === 'daily' && !isDailyDoneToday()){
           dailyState.streak = (dailyState.lastDayCompleted === level - 1) ? dailyState.streak + 1 : 1;
@@ -7461,6 +7897,32 @@ function onLevelSolved(){
         } else {
           setTimeout(()=> { winOverlay.classList.add('show'); spawnConfetti(); haptic('success'); }, 200);
         }
+}
+
+const doubleBtn = document.getElementById('btn-double-coins');
+let doubleCoinsAmount = 0, doubleCoinsMode = null;
+function setupDoubleCoins(amount, mode){
+  doubleCoinsAmount = amount; doubleCoinsMode = mode;
+  skipNextInterstitial = false;
+  doubleBtn.hidden = amount <= 0;
+  doubleBtn.textContent = '\u25B6 Watch Ad: 5x Coins (+' + (amount * 4) + ')';
+}
+doubleBtn.addEventListener('click', () => {
+  showRewardedAd(() => {
+    if(doubleCoinsAmount <= 0) return;
+    const extra = doubleCoinsAmount * 4; // total becomes 5x
+    coinsAvailable += extra;
+    modeStatBump(doubleCoinsMode, 'coins', extra);
+    doubleCoinsAmount = 0;
+    doubleBtn.hidden = true;
+    skipNextInterstitial = true; // no back-to-back ads
+    saveWallet(); updateCurrencyDisplay(); playCoinSound();
+  });
+});
+
+// Out of a power-up and can't afford one: offer the Watch Ad popup.
+function offerAdForCoins(cost){
+  if(gameMode !== 'challenge' && coinsAvailable < cost) openQuickAction('ad');
 }
 
 const BOSS_REWARD_KEY = 'watersort_boss_reward_pending_v1';
@@ -7563,6 +8025,7 @@ document.getElementById('btn-hint').addEventListener('click', () => {
   if(challengePowerBlocked()) return;
   if(hintsAvailable <= 0){
     statusEl.textContent = 'No hints left — clear a level to earn one';
+    offerAdForCoins(HINT_COST);
     return;
   }
 
@@ -7575,6 +8038,7 @@ document.getElementById('btn-hint').addEventListener('click', () => {
 
     if(!solution || !solution.length){
       statusEl.textContent = 'No solution from here — try Restart';
+      triggerDeadEnd();
       return;
     }
 
@@ -7608,6 +8072,7 @@ document.getElementById('btn-key').addEventListener('click', () => {
   if(keysAvailable <= 0){
     statusEl.textContent = 'No keys — clear 10 levels or visit the Store';
     statusEl.className = '';
+    offerAdForCoins(KEY_COST);
     return;
   }
   if(!board.bottles.some(bt => bt.locked > 0)){
@@ -7636,6 +8101,7 @@ document.getElementById('btn-flame').addEventListener('click', () => {
   if(flamesAvailable <= 0){
     statusEl.textContent = 'No flames — clear 10 levels or visit the Store';
     statusEl.className = '';
+    offerAdForCoins(FLAME_COST);
     return;
   }
   if(!board.bottles.some(bt => bt.frozen > 0)){
@@ -7901,7 +8367,7 @@ updateGuessLevelSub();
 // Everything else (daily limit, 2-minute cooldown, button/countdown UI) is
 // already wired up and runs purely off localStorage + a timer.
 const AD_KEY = 'watersort_ads_v1';
-const MAX_ADS_PER_DAY = 5;
+const MAX_ADS_PER_DAY = 15;
 const AD_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes between ads
 const AD_REWARD_COINS = 25;           // coins granted per completed ad
 
@@ -7957,7 +8423,7 @@ function syncQuickAction(){
   } else {
     qaIcon.innerHTML = gi('ad');
     qaLabel.textContent = watchAdLabel.textContent;
-    qaHint.textContent = adReady ? 'Tap to watch' : adStatusNote.textContent;
+    qaHint.textContent = adReady ? `Tap to watch · ${MAX_ADS_PER_DAY - adState.watchedToday} of ${MAX_ADS_PER_DAY} ads left today` : adStatusNote.textContent;
     qaCard.classList.toggle('ready', adReady);
   }
 }
@@ -8093,6 +8559,7 @@ function finishRewardedAd(){
   if(rewardedAdCompleted){
     onRewardEarned();
   }
+  pendingReward = null;
   // Automatically preload the next rewarded ad once this one finishes,
   // whether it was watched fully or skipped.
   preloadNextRewardedAd();
@@ -8104,11 +8571,15 @@ rewardedAdCloseBtn.addEventListener('click', () => {
   finishRewardedAd();
 });
 
-function showRewardedAd(){
+let pendingReward = null;       // one-off reward (e.g. double coins)
+let skipNextInterstitial = false;
+function showRewardedAd(onReward){
+  pendingReward = typeof onReward === 'function' ? onReward : null;
   playRewardedAdSequence();
 }
 
 function onRewardEarned(){
+  if(pendingReward){ const give = pendingReward; pendingReward = null; give(); return; }
   coinsAvailable += AD_REWARD_COINS;
   saveWallet();
   updateCurrencyDisplay();
@@ -8136,6 +8607,8 @@ const interstitialAdProgress = document.getElementById('interstitial-ad-progress
 const INTERSTITIAL_AD_DURATION_MS = 3000;
 
 function shouldShowInterstitial(completedLevel){
+  if(document.body.classList.contains('no-ads')) return false; // paid No Ads
+  if(skipNextInterstitial){ skipNextInterstitial = false; return false; }
   return completedLevel >= 11 && (completedLevel - 11) % 3 === 0;
 }
 
@@ -8622,27 +9095,63 @@ document.getElementById('btn-buy-flame').addEventListener('click', () => {
 // until then it falls back to a simple generated preview + a conservative
 // CSS shape variant on the real gameplay bottles (see the .skin-* rules).
 const BOTTLE_SKINS = [
+  { id:'testtube',   name:'Test Tube',         locked:false, clip:'none', bands:['#E15555','#F4E04D','#F2A93B','#3B82F6'] },
   { id:'classic',    name:'Classic Straight',  locked:false, clip:'url(#curveDefaultInner)', bands:['#3B82F6','#22C55E','#F2A93B','#EC4899'] },
-  { id:'tapered',    name:'Tapered Bottle',    locked:true,  clip:'url(#curveTaperedInner)', bands:['#7C3AED','#3B82F6','#F2A93B','#DC2626'] },
+  { id:'tapered',    name:'Tapered Bottle',    locked:false,  clip:'url(#curveTaperedInner)', bands:['#7C3AED','#3B82F6','#F2A93B','#DC2626'] },
   { id:'round',      name:'Round Shoulder',    locked:false, clip:'url(#curveRoundPreview)', bands:['#EC4899','#3B82F6','#22C55E'] },
   { id:'crystal-glass', name:'Crystal Glass', locked:false, clip:'url(#curveRoundPreview)', bands:['rgba(130,220,255,.55)','rgba(255,255,255,.28)','rgba(35,135,220,.42)','rgba(160,230,255,.6)'], radius:'18px 18px 22px 22px' },
-  { id:'longneck',   name:'Long Neck',         locked:true,  clip:'none', neckH:16, bands:['#22C55E','#F2A93B','#EC4899'] },
-  { id:'conical',    name:'Conical Bottle',    locked:true,  clip:'url(#curveConicalInner)', bands:['#7C3AED','#3B82F6','#F2A93B','#DC2626'] },
-  { id:'square',     name:'Square Bottle',     locked:true,  clip:'url(#curveSquareInner)', bands:['#3B82F6','#22C55E','#F2A93B','#EC4899'] },
-  { id:'wavy',       name:'Wavy Bottle',       locked:true,  clip:'url(#curveWavyInner)', bands:['#EC4899','#F2A93B','#22C55E','#3B82F6'] },
-  { id:'bulb',       name:'Bulb Bottle',       locked:true,  clip:'url(#curveBulbInner)', bands:['#3B82F6','#F2A93B','#EC4899'] },
-  { id:'octagon',    name:'Octagon Bottle',    locked:true,  clip:'url(#curveOctagonInner)', bands:['#7C3AED','#3B82F6','#22C55E','#F2A93B'] },
-  { id:'decorative', name:'Decorative Bottle', locked:true,  clip:'none', bands:['#22C55E','#F2A93B','#EC4899'] },
+  { id:'longneck',   name:'Long Neck',         locked:false,  clip:'none', neckH:16, bands:['#22C55E','#F2A93B','#EC4899'] },
+  { id:'conical',    name:'Conical Bottle',    locked:false,  clip:'url(#curveConicalInner)', bands:['#7C3AED','#3B82F6','#F2A93B','#DC2626'] },
+  { id:'square',     name:'Square Bottle',     locked:false,  clip:'url(#curveSquareInner)', bands:['#3B82F6','#22C55E','#F2A93B','#EC4899'] },
+  { id:'wavy',       name:'Wavy Bottle',       locked:false,  clip:'url(#curveWavyInner)', bands:['#EC4899','#F2A93B','#22C55E','#3B82F6'] },
+  { id:'bulb',       name:'Bulb Bottle',       locked:false,  clip:'url(#curveBulbInner)', bands:['#3B82F6','#F2A93B','#EC4899'] },
+  { id:'octagon',    name:'Octagon Bottle',    locked:false,  clip:'url(#curveOctagonInner)', bands:['#7C3AED','#3B82F6','#22C55E','#F2A93B'] },
+  { id:'decorative', name:'Decorative Bottle', locked:false,  clip:'none', bands:['#22C55E','#F2A93B','#EC4899'] },
 ];
+
+// Collection previews for the neck-style bottles: the real artwork's outline, normalised to its own box.
+(function(){
+  const defs = document.querySelector('#ps-icon-sprite defs');
+  ['longneck','conical','wavy','bulb','octagon','testtube','tapered','square','decorative'].forEach(id => {
+    const S = SHAPES[id], sk = BOTTLE_SKINS.find(k => k.id === id);
+    if(!defs || !sk) return;
+    const cm = shapeLocalCmds(S, S.T0), yTop = S.ytop - S.yb, hh = S.T0 - yTop;
+    const d = cmdsToStr(cm, (x,y) => (+(x/S.W).toFixed(4))+','+(+((y-yTop)/hh).toFixed(4)));
+    const cp = document.createElementNS('http://www.w3.org/2000/svg','clipPath');
+    cp.setAttribute('id', 'curvePrev_'+id); cp.setAttribute('clipPathUnits', 'objectBoundingBox');
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d', d);
+    cp.appendChild(p); defs.appendChild(cp);
+    sk.clip = 'url(#curvePrev_'+id+')'; delete sk.neckH;
+  });
+  REAL_IDS.forEach(id => {
+    const sk = BOTTLE_SKINS.find(k => k.id === id);
+  });
+})();
 
 let selectedBottleSkin = 'classic';
 try{
-  const savedSkin = localStorage.getItem(BOTTLE_SKIN_KEY);
+  // Wavy bottle removed: a saved Wavy choice becomes Round Shoulder
+  const wi = BOTTLE_SKINS.findIndex(s => s.id === 'wavy'); if(wi >= 0) BOTTLE_SKINS.splice(wi, 1);
+  const savedSkin = (localStorage.getItem(BOTTLE_SKIN_KEY) || '').replace(/^real-/, '').replace(/^wavy$/, 'round');
   const savedSkinDef = savedSkin && BOTTLE_SKINS.find(s => s.id === savedSkin);
   // A skin saved back when it was unlocked (or from an older build) but
   // now marked locked falls back to Classic rather than staying applied.
   if(savedSkinDef && !savedSkinDef.locked) selectedBottleSkin = savedSkin;
 } catch(e){}
+(function(){
+  const t = document.getElementById('bc-3d-toggle');
+  if(!t) return;
+  t.checked = glass3D;
+  document.body.classList.toggle('glass3d-on', glass3D);
+  t.addEventListener('change', () => {
+    glass3D = t.checked;
+    if(glass3D && glass3D2){ const o = document.getElementById('bc-3d2-toggle'); o.checked = false; o.dispatchEvent(new Event('change')); }
+    document.body.classList.toggle('glass3d-on', glass3D);
+    try{ localStorage.setItem('watersort_glass3d_v1', glass3D ? '1' : '0'); }catch(e){}
+    playBcSelectSound();
+    if(typeof render === 'function' && board) render();
+  });
+})();
 function saveBottleSkin(id){
   selectedBottleSkin = id;
   try{ localStorage.setItem(BOTTLE_SKIN_KEY, id); } catch(e){}
@@ -9271,10 +9780,10 @@ applyLanguage();
     ],
     special: [
       one('noads', 'Remove Ads', 'One time. Removes the banner ad. Optional reward videos stay', '$3.99', 'special_noads', { flag:'noads' }, { buy:{ once:true } }),
-      { icon:ICON.crown, title:'VIP Pass', desc:'Daily coins, free daily Hint, exclusive bottle skin', tag:'Coming soon', buys:[ B('Weekly', '$2.99', 'VIP Pass (weekly)', 'special_vip_weekly', {}, { soon:true }), B('Monthly', '$7.99', 'VIP Pass (monthly)', 'special_vip_monthly', {}, { soon:true }) ] },
+      { icon:ICON.crown, title:'Pour Pass', desc:'Daily coins, a free daily Hint, extra pass rewards', tag:'Coming soon', buys:[ B('Monthly', '$7.99', 'Pour Pass (monthly)', 'special_pour_pass_monthly', {}, { soon:true }) ] },
       one('skin', 'Unlock All Bottles', 'Every bottle style in the collection', '$3.99', 'special_all_bottles', { flag:'skins' }, { buy:{ once:true } }),
       one('skin', 'Premium Bottle', 'Pick one premium bottle style', '$0.99', 'special_premium_bottle', {}, { buy:{ soon:true }, row:{ tag:'Coming soon' } }),
-      one('retry', 'Continue Tokens \u00d75', 'Keep playing after No Moves Left', '$0.99', 'special_continue_x5', {}, { buy:{ soon:true }, row:{ tag:'Coming soon' } })
+      one('retry', 'Continue Tokens \u00d710', 'Keep playing after any failed level', '$0.99', 'special_continue_x10', {}, { buy:{ soon:true }, row:{ tag:'Coming soon' } })
     ],
     deals: [
       one('gift', 'Starter Offer', '1,000 coins + 5 Hint + 3 Bomb', '$0.99', 'deal_starter', { coins:1000, items:{ hint:5, bomb:3 } }, { buy:{ once:true }, row:{ tag:'One time', best:true, featured:true, chips:[['coins',1000],['hint',5],['bomb',3]] } }),
@@ -9319,10 +9828,17 @@ applyLanguage();
     const c = country();
     if(real) return money(real.value, real.currency, c.code, Number.isInteger(real.value) ? 0 : undefined);
     const cur = currencyOf(c.code), rate = FX[cur];
+    const pkr = { special_pour_pass_monthly:100, special_continue_x10:150 }[b.id];
+    if(pkr){ // base price is in rupees; other currencies are converted from it
+      let p = cur === 'PKR' ? pkr : pkr / FX.PKR * rate;
+      p = p >= 1000 ? Math.round(p / 10) * 10 : p >= 20 ? Math.round(p) : Math.round(p * 100) / 100;
+      return money(p, cur, c.code, p >= 20 ? 0 : 2);
+    }
     let v = b.usd * rate;
     if(rate >= 1000) v = Math.round(v / 1000) * 1000; else if(rate >= 100) v = Math.round(v / 10) * 10; else if(rate >= 20) v = Math.round(v); else v = Math.round(v * 20) / 20;
     return money(v, cur, c.code, rate >= 20 ? 0 : 2);
   }
+  window.passPriceText = () => priceText(byId.special_pour_pass_monthly);
   function regionName(code){ try{ return new Intl.DisplayNames(['en'], { type:'region' }).of(code); } catch(e){ return code; } }
   function curName(cur){ try{ return new Intl.DisplayNames(['en'], { type:'currency' }).of(cur); } catch(e){ return cur; } }
   function renderCurrencyLine(){
@@ -9602,5 +10118,326 @@ applyLanguage();
   window.PURCHASE_CATALOG = CATALOG; // product ids = Google Play Console product ids
 })();
 </script>
+<script>
+(function(){
+  const t = document.getElementById('bc-3d2-toggle'), o = document.getElementById('bc-3d-toggle');
+  t.checked = glass3D2; document.body.classList.toggle('glass3d2-on', glass3D2);
+  t.addEventListener('change', () => {
+    glass3D2 = t.checked; document.body.classList.toggle('glass3d2-on', glass3D2);
+    try{ localStorage.setItem('watersort_glass3d2_v1', glass3D2 ? '1' : '0'); }catch(e){}
+    if(glass3D2 && o.checked){ o.checked = false; o.dispatchEvent(new Event('change')); }
+    if(typeof render === 'function' && board) render();
+  });
+})();
+</script>
+<style>
+.bc-3d-corner{ display:none !important; }
+#btn-close-bc, .bc-style-host > button{ margin-left:auto; }
+.bc-style-seg{ display:flex; width:calc(100% - 24px); max-width:420px; margin:8px auto 10px; flex:none; border:1px solid #2f4a63; border-radius:14px; overflow:hidden; background:#101d2e; }
+.bc-style-seg button{ flex:1; min-height:44px; border:0; background:transparent; color:#cfe0ee; font:700 14px inherit; font-family:inherit; cursor:pointer; }
+.bc-style-seg button + button{ border-left:1px solid #2f4a63; }
+.bc-style-seg button[aria-pressed="true"]{ background:#4FD17A; color:#06210f; }
+</style>
+<script>
+(function(){
+  const a = document.getElementById('bc-3d-toggle'), b = document.getElementById('bc-3d2-toggle');
+  const head = a.closest('label').parentElement; head.classList.add('bc-style-host');
+  const seg = document.createElement('div'); seg.className = 'bc-style-seg';
+  const paint = () => { const n = b.checked ? 2 : a.checked ? 1 : 0; [...seg.children].forEach((c,i) => c.setAttribute('aria-pressed', i === n)); };
+  const set = (el, v) => { if(el.checked !== v){ el.checked = v; el.dispatchEvent(new Event('change')); } };
+  [1,2,3].forEach(n => {
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Style ' + n;
+    x.addEventListener('click', () => { set(a, n === 2); set(b, n === 3); paint(); });
+    seg.appendChild(x);
+  });
+  head.insertAdjacentElement('afterend', seg); paint();
+})();
+</script>
+<style>
+.bc-preview.bc-real{ width:100%; height:96px; display:flex; justify-content:center; align-items:center; background:none; border:0; box-shadow:none; }
+.bc-preview.bc-real > svg{ position:static !important; width:auto !important; height:96px !important; max-width:100%; }
+</style>
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const add = (p, tag, at) => { const e = document.createElementNS(NS, tag); for(const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; };
+  let n = 0;
+  function liquid(parent, d, x, w, bottom, h, curved, bands){
+    const id = 'bcl' + (++n);
+    add(add(parent, 'clipPath', { id }), 'path', { d });
+    const g = add(parent, 'g', { 'clip-path':'url(#'+id+')' });
+    bands.forEach((c,i) => add(g, 'rect', { x, y:bottom-h*(i+1), width:w, height:i ? h : h+20, fill:c }));
+    if(curved) bands.forEach((c,i) => add(g, 'ellipse', { cx:x+w/2, cy:bottom-h*(i+1), rx:w/2, ry:w*.07, fill:c, stroke:'#fff', 'stroke-opacity':'.3' }));
+    return g;
+  }
+  function decorate(){
+    const saved = selectedBottleSkin;
+    document.querySelectorAll('#bc-grid .bc-card').forEach(card => {
+      const skin = BOTTLE_SKINS.find(k => k.id === card.dataset.skin), box = card.querySelector('.bc-preview');
+      if(!skin || !box) return;
+      const bands = (skin.bands || ['#3B82F6','#22C55E','#F2A93B']).slice(0,4);
+      let svg;
+      try{
+        selectedBottleSkin = skin.id;
+        const id = shapeIdForSkin(skin.id);
+        if(id){
+          setActiveShape(skin.id);
+          const g = computeRoundBottleGeom(4); svg = buildRoundBottleArt(4);
+          const wrap = document.createElementNS(NS, 'g');
+          liquid(wrap, g.body, 0, ACTIVE_SHAPE.W, g.total, g.total*.78/bands.length, is3DActive(), bands);
+          const body = svg.querySelector('.ps-body-path');
+          svg.insertBefore(wrap, body ? body.nextSibling : svg.querySelector('defs').nextSibling);
+          svg.removeAttribute('style'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        } else {
+          const d = 'M4 4 H108 V128 Q108 180 56 180 Q4 180 4 128 Z';
+          svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 112 184');
+          add(svg, 'path', { d, fill:'#16263b' });
+          liquid(svg, d, 4, 104, 180, 140/bands.length, is3DActive() || glass3D, bands);
+          add(svg, 'path', { d, fill:'none', stroke:'#dbe7f3', 'stroke-width':'3' });
+          if(glass3D || glass3D2) add(svg, 'rect', { x:11, y:16, width:6, height:132, rx:3, fill:'#fff', 'fill-opacity':'.45' });
+        }
+      }catch(e){ svg = null; }
+      finally{ selectedBottleSkin = saved; }
+      if(svg){ box.className = 'bc-preview bc-real'; box.replaceChildren(svg); }
+    });
+    setActiveShape(saved);
+  }
+  const build = buildBottleCollectionGrid;
+  buildBottleCollectionGrid = function(){ build(); decorate(); };
+  document.querySelectorAll('.bc-style-seg button').forEach(b => b.addEventListener('click', () => { decorate(); if(board) render(); }));
+  document.getElementById('btn-menu-store') && document.addEventListener('click', () => setTimeout(() => { if(document.querySelector('#bc-grid .bc-preview:not(.bc-real)')) decorate(); }, 50));
+  decorate();
+})();
+</script>
+<style>.level-pill{ white-space:nowrap; }</style>
+<script>
+(function(){
+  const c = document.getElementById('move-count');
+  const fix = () => { const t = c.nextSibling; if(t && /^\s*moves?\s*$/.test(t.nodeValue)) t.nodeValue = c.textContent.trim() === '1' ? ' move' : ' moves'; };
+  new MutationObserver(fix).observe(c, { childList:true, characterData:true, subtree:true }); fix();
+})();
+</script>
+<style>
+#pass-btn{ position:relative; }
+#pass-ov{ position:fixed; inset:0; z-index:9999; background:rgba(4,10,18,.88); display:none; align-items:center; justify-content:center; padding:16px; }
+#pass-ov.on{ display:flex; }
+#pass-box{ width:100%; max-width:380px; max-height:90vh; overflow:auto; background:#101d2e; border:1px solid #2f4a63; border-radius:20px; padding:18px; color:#eaf3fa; font-family:inherit; }
+#pass-box h2{ margin:0 0 4px; } #pass-box li{ margin:6px 0; font-size:14px; }
+#pass-bar{ height:12px; background:#243447; border-radius:9px; overflow:hidden; margin:8px 0; } #pass-bar i{ display:block; height:100%; background:#f2a93b; }
+#pass-close{ width:100%; min-height:46px; border:0; border-radius:12px; background:#4FD17A; color:#06210f; font:700 15px inherit; }
+</style>
+<div id="pass-ov" role="dialog" aria-label="Pour Pass"><div id="pass-box">
+  <h2>Pour Pass</h2><div id="pass-lv"></div><div id="pass-bar"><i></i></div><div id="pass-xp" style="font-size:13px;opacity:.8"></div>
+  <p style="font-size:13px">New level cleared: +20 XP · Mission claimed: +50 XP</p>
+  <b>Monthly pass — <span id="pass-price">$7.99</span> (coming soon)</b>
+  <ul><li>Daily bonus coins</li><li>1 free Hint every day</li><li>Reward at every pass level</li></ul>
+  <button id="pass-close" type="button">Close</button>
+</div></div>
+<script>
+const PASS_KEY = 'watersort_pourpass_v1';
+function passXP(){ try{ return Math.max(0, parseInt(localStorage.getItem(PASS_KEY), 10) || 0); }catch(e){ return 0; } }
+function paintPass(){
+  if(window.passPriceText) document.getElementById('pass-price').textContent = window.passPriceText();
+  const xp = passXP(), lv = Math.min(30, 1 + Math.floor(xp/100)), max = lv === 30, into = max ? 100 : xp % 100;
+  document.getElementById('pass-lv').textContent = 'Level ' + lv + (max ? ' (max)' : '');
+  document.getElementById('pass-xp').textContent = max ? 'All levels complete' : into + ' / 100 XP to level ' + (lv+1);
+  document.querySelector('#pass-bar i').style.width = into + '%';
+  const b = document.getElementById('pass-btn'); if(b) b.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M12 8.5l1.1 2.4 2.6.3-1.9 1.800.5 2.5-2.3-1.300-2.3 1.300.5-2.500-1.9-1.800 2.600-.3z"/></svg><span>Pour Pass · Lv ' + lv + '</span>';
+}
+function addPassXP(n){ try{ localStorage.setItem(PASS_KEY, String(passXP() + n)); }catch(e){} paintPass(); }
+(function(){
+  const store = document.getElementById('btn-menu-store'), ov = document.getElementById('pass-ov');
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'pass-btn'; b.className = 'menu-secondary-btn';
+  store.parentElement.insertAdjacentElement('beforebegin', Object.assign(document.createElement('div'), { className:store.parentElement.className })).appendChild(b);
+  b.addEventListener('click', () => { paintPass(); ov.classList.add('on'); });
+  document.getElementById('pass-close').addEventListener('click', () => ov.classList.remove('on'));
+  paintPass();
+})();
+</script>
+<style>
+@media (max-height:780px){ #main-menu-overlay .menu-brand{ margin-top:44px !important; position:relative; top:18px; } #main-menu-overlay .menu-tagline{ position:relative; top:14px; } }
+#side-menu{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; align-self:stretch; padding:0 0 0 12px; margin:0; }
+#side-menu > button{ width:172px; min-height:40px; height:40px; margin:0; justify-content:flex-start; padding:4px 14px; flex:none; }
+</style>
+<script>
+(function(){
+  const ids = ['pass-btn','btn-menu-store'], first = document.getElementById('btn-menu-store');
+  const rowStore = first.parentElement;
+  const all = [document.getElementById('pass-btn'), ...rowStore.children];
+  const next = rowStore.nextElementSibling;
+  if(next && next.querySelector('button')) all.push(...next.children);
+  const rows = new Set(all.map(b => b.parentElement));
+  const side = document.createElement('div'); side.id = 'side-menu';
+  rowStore.insertAdjacentElement('beforebegin', side);
+  all.forEach(b => side.appendChild(b));
+  rows.forEach(r => { if(!r.children.length) r.remove(); });
+})();
+</script>
+<script>
+(function(){
+  const KEY = 'watersort_continue_tokens_v1';
+  const get = () => { try{ const v = localStorage.getItem(KEY); return v === null ? 2 : Math.max(0, parseInt(v,10) || 0); }catch(e){ return 0; } }; // 2 free starter tokens
+  const set = n => { try{ localStorage.setItem(KEY, String(n)); }catch(e){} };
+  window.addContinueTokens = n => { set(get() + n); paint(); }; // call this after a confirmed purchase
+  // a real way out of a stuck board: take back up to 3 moves, open locks/ice, add an empty bottle
+  function rescue(){
+    for(let k=0; k<3; k++) if(!board.undo()) break;
+    board.bottles.forEach(b => { b.locked = 0; b.frozen = 0; });
+    const mk = () => ({ segs:[], locked:0, frozen:0, mystery:0, mysteryVeil:0 });
+    board.bottles.push(mk()); board.undoStack.forEach(st => st.push(mk()));
+    selected = -1; afterBoardChange();
+  }
+  const btns = [];
+  function paint(){ const n = get(); btns.forEach(b => { b.textContent = 'Use Token (' + n + ' left)'; b.disabled = !n; b.style.opacity = n ? 1 : .5; }); }
+  function addButton(ovId, use){
+    const ov = document.getElementById(ovId), box = ov.querySelector('.no-moves-buttons');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'no-moves-btn no-moves-btn-primary btn-token';
+    box.insertBefore(b, box.firstChild); btns.push(b);
+    b.addEventListener('click', () => { if(!get() || !board || !ov.classList.contains('show')) return; set(get()-1); ov.classList.remove('show'); use(); paint(); });
+    new MutationObserver(paint).observe(ov, { attributes:true, attributeFilter:['class'] });
+  }
+  addButton('no-moves-overlay', () => { rescue(); statusEl.textContent = 'Token used: extra bottle added!'; statusEl.className = ''; });
+  addButton('challenge-fail-overlay', () => {
+    const r = document.getElementById('challenge-fail-overlay').dataset.reason;
+    animating = false;
+    if(r === 'stuck') rescue();
+    continueChallengeAfterFail(r === 'stuck' ? '' : r);
+  });
+  paint();
+})();
+</script>
+<style>
+#side-menu{ padding:0 !important; gap:7px !important; }
+#side-menu > button{ width:auto !important; min-width:148px; height:42px !important; padding:0 24px 0 12px !important; gap:10px; display:flex; align-items:center; justify-content:flex-start;
+  border:0 !important; border-radius:0 !important; box-shadow:none !important; color:#fff; text-transform:uppercase; font-weight:800; font-size:14px; letter-spacing:.4px;
+  background:linear-gradient(90deg, rgba(8,20,36,.95), rgba(30,58,90,.75)) !important;
+  border-left:4px solid #5fb8ff !important; clip-path:polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+#side-menu > #btn-menu-store, #side-menu > #pass-btn{ color:#ffc53d; border-left-color:#ffb020 !important; }
+#side-menu > button > span:first-child, #side-menu > button > svg{ width:24px; height:24px; flex:none; margin:0; }
+#side-menu > #pass-btn > span{ width:auto; height:auto; }
+#side-menu > button:active{ transform:translateX(5px); }
+</style>
+<style>
+#side-menu{ gap:5px !important; }
+#side-menu > button{ min-width:112px; min-height:32px !important; height:32px !important; padding:0 18px 0 8px !important; gap:7px; font-size:11px; letter-spacing:.3px; border-left-width:3px !important;
+  clip-path:polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+#side-menu > button > span:first-child, #side-menu > button > svg{ width:18px; height:18px; }
+#side-menu > button > span:first-child svg{ width:18px; height:18px; }
+#side-menu > #pass-btn > span{ width:auto; height:auto; }
+</style>
+<style>
+#pass-ov{ padding:0 !important; }
+#pass-box{ max-width:480px !important; width:100% !important; height:100% !important; max-height:100% !important; border:0 !important; border-radius:0 !important; padding:14px !important; display:flex; flex-direction:column; gap:12px; box-sizing:border-box; }
+.pp-head{ display:flex; justify-content:space-between; align-items:flex-start; }
+.pp-head h2{ font-size:28px; text-transform:uppercase; letter-spacing:1px; text-shadow:0 3px 0 rgba(0,0,0,.45); }
+#pass-close{ width:44px !important; min-height:44px !important; background:rgba(0,0,0,.4) !important; color:#fff !important; font-size:20px !important; }
+.pp-art{ flex:1; min-height:60px; display:flex; align-items:center; justify-content:center; font-size:110px; filter:drop-shadow(0 10px 14px rgba(0,0,0,.5)); }
+.pp-track{ display:flex; overflow-x:auto; gap:6px; flex:none; padding-bottom:6px; }
+.pp-col{ flex:none; width:86px; display:flex; flex-direction:column; gap:4px; text-align:center; }
+.pp-col.pp-label{ position:sticky; left:0; width:62px; z-index:20; background:#0a1624; box-shadow:4px 0 8px rgba(0,0,0,.5); }
+.pp-label .pp-cell{ background:#132338; padding:0; font-size:9px; } .pp-label .pp-cell.prem{ background:var(--pp); } .pp-label .pp-lv{ background:#0a1624; }
+.pp-lv{ background:rgba(0,0,0,.5); font:700 12px/24px inherit; height:24px; }
+.pp-cell{ position:relative; z-index:1; height:92px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; color:#fff; font:700 11px inherit; font-family:inherit; background:rgba(12,24,40,.9); }
+.pp-cell.prem{ background:var(--pp); color:#111; }
+.pp-cell i{ font-style:normal; font-size:28px; }
+.pp-cell.ready{ outline:2px solid #ffd23d; cursor:pointer; }
+.pp-cell.done{ opacity:.45; }
+.pp-buy{ border:0; min-height:50px; font:800 17px inherit; font-family:inherit; background:#ffd23d; color:#221800; clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); }
+</style>
+<script>
+(function(){
+  // one theme for each calendar month: name, big art, accent colour, background
+  const T = [['Frozen Peaks','#8fd8ff','#0d2a4a'],['Heart Potion','#ff8fb8','#3d0f2e'],['Spring Bloom','#ffb3d1','#173a2a'],['Rain Drops','#7fc8ff','#122a45'],
+    ['Golden Desert','#ffcf6b','#3d2408'],['Ocean Wave','#5fe0d8','#062f45'],['Monsoon Jungle','#8fe37a','#0c3320'],['Freedom Lights','#6ff0a0','#06351f'],
+    ['Autumn Leaves','#ffa45c','#3a1a0a'],['Spooky Lab','#c79bff','#22103f'],['Star Night','#a9b6ff','#10143a'],['Winter Frost','#bfeaff','#0a2740']];
+  const svg = d => '<svg class="pp-ic" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const IC = {
+    coin: svg('<circle cx="16" cy="16" r="13" fill="#ffc22e" stroke="#a86b00" stroke-width="2"/><circle cx="16" cy="16" r="8" stroke="#ffe9a0" stroke-width="2.5"/>'),
+    token: svg('<path d="M3 9h26v4a3 3 0 000 6v4H3v-4a3 3 0 000-6z" fill="#ff6b7d" stroke="#8f1f33" stroke-width="2"/><path d="M16 11.5l1.4 3 3.2.4-2.3 2.200.6 3.200-2.9-1.600-2.9 1.600.6-3.200-2.3-2.200 3.2-.4z" fill="#fff"/>'),
+    hint: svg('<path d="M16 3a9 9 0 00-5 16.500V23h10v-3.500A9 9 0 0016 3z" fill="#ffd84a" stroke="#9a6a00" stroke-width="2"/><path d="M12 27h8M13 30h6" stroke="#8aa0b8" stroke-width="2.5"/>'),
+    gift: svg('<rect x="4" y="13" width="24" height="16" rx="2" fill="#b47cff" stroke="#4b2390" stroke-width="2"/><path d="M3 9h26v5H3zM16 9v20" stroke="#ffd23d" stroke-width="3"/><path d="M16 9C9 9 9 2 13 3s3 6 3 6 0-5 3-6 4 6-3 6" stroke="#ffd23d" stroke-width="2"/>'),
+    lock: svg('<rect x="6" y="14" width="20" height="15" rx="3" fill="#35465e"/><path d="M10 14v-3a6 6 0 0112 0v3" stroke="#35465e" stroke-width="3"/><circle cx="16" cy="21" r="2.500" fill="#fff"/>'),
+    missions: svg('<rect x="6" y="5" width="20" height="24" rx="3" stroke="currentColor" stroke-width="2.500"/><path d="M11 12l2 2 3-4M19 13h3M11 21l2 2 3-4M19 22h3" stroke="currentColor" stroke-width="2"/>')
+  };
+  // theme art, January to December
+  const TI = ['<path d="M3 27l9-18 5 9 4-6 8 15z"/><path d="M9 15l3-6 3 6-3-2z" fill="#07101c"/>','<path d="M16 28S3 20 3 11a6.500 6.500 0 0113-2 6.500 6.500 0 0113 2c0 9-13 17-13 17z"/>',
+    '<circle cx="16" cy="8" r="5"/><circle cx="24" cy="14" r="5"/><circle cx="21" cy="23" r="5"/><circle cx="11" cy="23" r="5"/><circle cx="8" cy="14" r="5"/><circle cx="16" cy="16" r="4" fill="#ffd23d"/>',
+    '<path d="M16 3s10 12 10 18a10 10 0 01-20 0C6 15 16 3 16 3z"/>','<circle cx="16" cy="13" r="7" fill="#ffd23d"/><path d="M2 29q8-12 16-3 6-7 12 3z"/>',
+    '<path d="M2 20q5-12 12-8t2 9q4 5 14-3-2 12-14 12T2 20z"/>','<path d="M15 14l3 16h-4l-1-15zM16 13Q9 4 2 12q8-3 14 1zM16 13q6-10 14-2-8-2-14 2zM16 13Q14 2 24 3q-7 3-8 10z"/>',
+    '<path d="M16 2l2 10 9-6-6 9 10 1-10 2 6 9-9-6-2 9-2-9-9 6 6-9-10-2 10-1-6-9 9 6z"/>','<path d="M16 2l3 8 6-3-2 8 7 2-8 5 2 5-7-2v5h-2v-5l-7 2 2-5-8-5 7-2-2-8 6 3z"/>',
+    '<path d="M12 3h8v3h-2v7l9 13q1 4-3 4H8q-4 0-3-4l9-13V6h-2z"/>','<path d="M20 3a13 13 0 1010 20A11 11 0 0120 3z"/><path d="M26 4l1.500 4 4 1-4 1.500L26 15l-1.500-4.500-4-1.500 4-1z"/>',
+    '<path d="M16 2v28M4 9l24 14M4 23L28 9M12 4l4 4 4-4M12 28l4-4 4 4M4 14l5-1-1-6M28 18l-5 1 1 6M4 18l5 1-1 6M28 14l-5-1 1-6" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/>'];
+  const themeIcon = c => '<svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" fill="currentColor" style="color:'+c+'">' + TI[now().getMonth()] + '</svg>';
+  const now = () => new Date(), sid = () => now().getFullYear() + '-' + (now().getMonth()+1);
+  const read = () => { let d = null; try{ d = JSON.parse(localStorage.getItem('watersort_pass_season')); }catch(e){}
+    if(!d){ d = { id:sid(), xp:passXP(), got:[] }; } if(d.id !== sid()) d = { id:sid(), xp:0, got:[] }; return d; };
+  const write = d => { try{ localStorage.setItem('watersort_pass_season', JSON.stringify(d)); }catch(e){} };
+  const freeReward = l => l % 10 === 5 ? { i:IC.token, t:'1 Token', token:1 } : { i:IC.coin, t:(l % 10 ? 10 : 100) + ' coins', coins:l % 10 ? 10 : 100 };
+  const premReward = l => l % 10 === 0 ? [IC.gift,'Big chest'] : l % 3 === 0 ? [IC.hint,'1 Hint'] : l % 4 === 0 ? [IC.token,'1 Token'] : [IC.coin, '30 coins'];
+  const box = document.getElementById('pass-box'), ov = document.getElementById('pass-ov');
+  addPassXP = n => { const d = read(); d.xp += n; write(d); paintPass(); };
+  paintPass = function(){
+    const d = read(); write(d);
+    const th = T[now().getMonth()], lv = Math.min(30, 1 + Math.floor(d.xp/100)), into = lv === 30 ? 100 : d.xp % 100;
+    const left = new Date(now().getFullYear(), now().getMonth()+1, 0).getDate() - now().getDate();
+    const price = window.passPriceText ? window.passPriceText() : 'Rs 100';
+    let cols = '<div class="pp-col pp-label"><div class="pp-lv"></div><div class="pp-cell">FREE</div><div class="pp-cell prem">'+IC.lock+'<span>PREMIUM</span></div></div>';
+    for(let l=1; l<=30; l++){
+      const f = freeReward(l), p = premReward(l), done = d.got.includes(l), ready = !done && l <= lv;
+      cols += '<div class="pp-col'+(l<=lv?' on':'')+(l===lv?' cur':'')+'" data-l="'+l+'"><div class="pp-lv"><span>'+l+'</span></div><button type="button" class="pp-cell'+(ready?' ready':'')+(done?' done':'')+'" data-claim="'+l+'"><i>'+f.i+'</i>'+(done?'Claimed':ready?'Claim '+f.t:f.t)+'</button><div class="pp-cell prem"><i>'+p[0]+'</i>'+p[1]+'</div></div>';
+    }
+    box.style.background = 'linear-gradient(160deg,'+th[2]+',#07101c)'; box.style.setProperty('--pp', th[1]);
+    box.innerHTML = '<div class="pp-head"><div><h2 style="color:'+th[1]+'">'+th[0]+'</h2><div style="font-size:12px">Pour Pass · '+left+' days left</div></div><button id="pass-close" type="button" aria-label="Close">✕</button></div>'
+      + '<div><b style="font-size:22px;color:'+th[1]+'">Lv.'+lv+'</b> <span style="font-size:12px">XP '+into+' / 100</span><div id="pass-bar"><i style="width:'+into+'%;background:'+th[1]+'"></i></div><div style="font-size:11px;opacity:.75">New level +20 XP · Mission +50 XP</div></div>'
+      + '<div class="pp-art"><div class="pp-rays"></div>' + [8,22,38,63,79,91].map((x,k) => '<em style="left:'+x+'%;animation-delay:-'+(k*1.3)+'s">'+themeIcon(th[1])+'</em>').join('')
+        + '<svg viewBox="0 0 160 130" width="170" aria-hidden="true"><ellipse cx="80" cy="120" rx="66" ry="8" fill="#000" opacity=".45"/><path d="M22 58Q22 20 80 20T138 58Z" fill="'+th[1]+'"/><rect x="22" y="58" width="116" height="56" rx="8" fill="'+th[1]+'"/><rect x="22" y="58" width="116" height="56" rx="8" fill="#000" opacity=".22"/><path d="M22 58h116M46 25v89M114 25v89" stroke="#ffd23d" stroke-width="8" fill="none"/><rect x="66" y="48" width="28" height="30" rx="6" fill="#ffd23d"/><circle cx="80" cy="60" r="5" fill="#3a2a00"/><path d="M80 62v9" stroke="#3a2a00" stroke-width="4"/></svg>'
+        + '<div class="pp-mile">MILESTONE · Lv.'+Math.min(30, (Math.floor((lv-1)/10)+1)*10)+' Big chest</div></div>'
+      + '<button type="button" id="pp-missions">'+IC.missions+'<span>Get XP from Missions</span></button><div class="pp-track">'+cols+'</div>'
+      + '<button type="button" class="pp-buy" disabled>UNLOCK PREMIUM · <span id="pass-price">'+price+'</span> (Soon)</button>';
+    document.getElementById('pass-close').onclick = () => ov.classList.remove('on');
+    document.getElementById('pp-missions').onclick = () => { ov.classList.remove('on'); const m = [...document.querySelectorAll('#side-menu button')].find(b => /mission/i.test(b.textContent)); if(m) m.click(); };
+    box.querySelectorAll('.ready').forEach(b => b.onclick = () => {
+      const l = +b.dataset.claim, c = read(); if(c.got.includes(l)) return;
+      const f = freeReward(l); c.got.push(l); write(c);
+      if(f.coins){ coinsAvailable += f.coins; updateCurrencyDisplay(); saveWallet(); } else if(window.addContinueTokens) window.addContinueTokens(f.token);
+      paintPass();
+    });
+    const track = box.querySelector('.pp-track'), cur = box.querySelector('[data-l="'+lv+'"]'); track.scrollLeft = Math.max(0, cur.offsetLeft - track.offsetLeft - 70);
+    const hb = document.getElementById('pass-btn'); if(hb) hb.innerHTML = '<svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M3 8h26v5a3 3 0 000 6v5H3v-5a3 3 0 000-6z"/></svg><span>Pour Pass · Lv ' + lv + '</span>';
+  };
+  paintPass();
+})();
+</script>
+<style>
+#pass-box{ gap:10px !important; }
+.pp-head h2{ font-size:30px; font-style:italic; }
+#pass-bar{ height:14px !important; border:1px solid rgba(255,255,255,.35); box-shadow:inset 0 2px 4px rgba(0,0,0,.6); }
+#pass-bar i{ box-shadow:0 0 12px var(--pp); border-radius:9px; }
+.pp-art{ position:relative; overflow:hidden; flex-direction:column; border-radius:18px; border:1px solid rgba(255,255,255,.18); background:radial-gradient(circle at 50% 55%, rgba(255,255,255,.16), rgba(0,0,0,.25) 70%); filter:none; font-size:16px; min-height:170px; }
+.pp-rays{ position:absolute; width:600px; height:600px; left:50%; top:50%; margin:-300px; background:repeating-conic-gradient(var(--pp) 0 6deg, transparent 6deg 20deg); opacity:.13; animation:ppspin 40s linear infinite; }
+.pp-art svg{ position:relative; animation:ppfloat 3s ease-in-out infinite; max-width:55%; }
+.pp-art em{ position:absolute; top:-24px; font-style:normal; font-size:18px; opacity:.7; animation:ppfall 8s linear infinite; }
+.pp-mile{ position:relative; font:800 13px inherit; background:rgba(0,0,0,.6); border:1px solid var(--pp); border-radius:99px; padding:5px 14px; margin-top:6px; }
+@keyframes ppspin{ to{ transform:rotate(360deg); } } @keyframes ppfloat{ 50%{ transform:translateY(-7px); } } @keyframes ppfall{ to{ transform:translateY(340px) rotate(200deg); } }
+@media (prefers-reduced-motion:reduce){ .pp-rays,.pp-art svg,.pp-art em{ animation:none; } }
+#pp-missions{ flex:none; min-height:40px; border:1px solid rgba(255,255,255,.25); border-radius:12px; background:rgba(255,255,255,.08); color:#fff; font:700 13px inherit; font-family:inherit; }
+.pp-track{ scrollbar-width:none; } .pp-col:not(.pp-label){ width:90px; }
+.pp-lv{ background:linear-gradient(rgba(255,255,255,0) 10px, #2b3b52 10px 14px, rgba(255,255,255,0) 14px) !important; }
+.pp-col.on .pp-lv{ background:linear-gradient(rgba(255,255,255,0) 10px, var(--pp) 10px 14px, rgba(255,255,255,0) 14px) !important; }
+.pp-lv span{ display:inline-block; min-width:24px; line-height:24px; border-radius:12px; background:#1b2b42; border:0; font-size:12px; }
+.pp-col.on .pp-lv span{ background:var(--pp); color:#08131f; } .pp-col.cur .pp-lv span{ box-shadow:0 0 0 3px #ffd23d; }
+.pp-label .pp-lv{ background:none !important; }
+.pp-cell{ border-radius:12px; border:1px solid rgba(255,255,255,.14) !important; background:linear-gradient(170deg,#1f3552,#0c1726) !important; }
+.pp-cell.prem{ background:linear-gradient(170deg,#fff, var(--pp) 45%) !important; }
+.pp-cell i{ font-size:32px; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+.pp-cell.ready{ border:2px solid #ffd23d !important; box-shadow:inset 0 0 18px rgba(255,210,61,.35); }
+.pp-buy{ box-shadow:0 0 20px rgba(255,210,61,.45); background:linear-gradient(#ffe57a,#ffb81f); }
+</style>
+<style>
+.pp-ic{ width:34px; height:34px; flex:none; } .pp-label .pp-ic{ width:18px; height:18px; }
+.pp-cell i{ font-size:0 !important; line-height:0; }
+#pp-missions{ display:flex; align-items:center; justify-content:center; gap:8px; } #pp-missions .pp-ic{ width:20px; height:20px; }
+.pp-art em svg{ display:block; max-width:none; width:20px; height:20px; animation:none; }
+</style>
 </body>
 </html>
