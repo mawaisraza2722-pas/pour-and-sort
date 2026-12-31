@@ -11112,7 +11112,7 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
       + '<p>This policy explains how Pour &amp; Sort handles information when you play the game.</p>'
       + H('Information stored on your device', 'Your game progress and settings, such as levels, coins, items, selected bottle appearance and preferences, are stored locally in your browser or on your device. The game does not currently require you to create an account to play.')
       + H('Backup &amp; Sync codes', 'If you choose to use Backup &amp; Sync, the game creates a code containing game progress so you can transfer it yourself to another device. Anyone who obtains that code may be able to access or restore the progress it contains. Keep it private.')
-      + H('Advertising', 'This version shows a third-party banner ad from bauval.org on the level win screen. This provider may receive information such as your IP address and browser or device details.')
+      + H('Advertising', 'This version shows third-party banner ads from bauval.org on the game screen and the level win screen. This provider may receive information such as your IP address and browser or device details.')
       + H('Payments', 'Real-money purchases are not currently connected in this version. If purchases are enabled in a future release, the relevant payment provider and data handling information will be added here.')
       + H('Third-party services', 'The game may load fonts from Google Fonts. When those resources are requested, Google may receive technical information such as your IP address and browser/device details. Please review the relevant third-party privacy information for details.')
       + H('Contacting support', EMAIL_CONFIGURED ? ('If you contact support at <a href="mailto:' + MAIL + '?subject=Pour%20%26%20Sort%20Privacy%20Question">' + MAIL + '</a>, we will receive the email address and information you include in your message. We use it to respond to your request. Please avoid sending sensitive personal information.') : 'The support email address has not yet been configured. A valid contact address will be added before public release.')
@@ -11218,6 +11218,32 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
   addEventListener('resize',later);addEventListener('load',later);
   new MutationObserver(function(){var h=m.classList.contains('hidden');if(h!==m._h){m._h=h;later();}}).observe(m,{attributes:true,attributeFilter:['class']});
   later();
+})();
+</script>
+<style>
+#game-banner-ad{position:relative}
+#game-ad{position:absolute;left:50%;top:50%;width:728px;height:90px;border:0}
+</style>
+<script>
+/* 728x90 banner in the game screen slot, scaled down to fit the phone */
+(function(){
+  const KEY = 'c7cafcdd5fd3aa6f084824842fd8c1e7', W = 728, H = 90;
+  const code = "<body style='margin:0'><script>atOptions = {'key':'" + KEY + "','format':'iframe','height':" + H + ",'width':" + W + ",'params':{}};<\/script>"
+    + "<script data-cfasync='false' src='https://bauval.org/22/" + KEY + "'><\/script>";
+  const slot = document.getElementById('game-banner-ad'), menu = document.getElementById('main-menu-overlay');
+  let frame = null;
+  const fit = () => { if(frame) frame.style.transform = 'translate(-50%,-50%) scale(' + Math.min(slot.clientWidth / W, slot.clientHeight / H) + ')'; };
+  const sync = () => {
+    const show = menu.classList.contains('hidden') && !document.body.classList.contains('no-ads');
+    if(show && !frame){ frame = document.createElement('iframe'); frame.id = 'game-ad'; frame.title = 'Advertisement'; frame.scrolling = 'no';
+      frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox'); frame.srcdoc = code; slot.appendChild(frame); }
+    else if(!show && frame){ frame.remove(); frame = null; }
+    fit();
+  };
+  const mo = new MutationObserver(sync);
+  [menu, document.body].forEach(el => mo.observe(el, {attributes:true, attributeFilter:['class']}));
+  window.addEventListener('resize', fit);
+  sync();
 })();
 </script>
 </body>
