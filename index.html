@@ -5849,6 +5849,7 @@ function applyBossSizing(availW, count){
   root.setProperty('--boss-h', bossH+'px');
 }
 function updateBottleSizing(count){
+  boardEl.style.marginLeft = boardEl.style.marginRight = boardEl.style.width = boardEl.style.maxWidth = '';
   const root = document.documentElement.style;
   setActiveShape(curSkinId());
   root.setProperty('--board-top', '34px');
@@ -5920,11 +5921,18 @@ function updateBottleSizing(count){
   // wider than strict proportion would make it.
   if(capacity >= 5 && !bossLayout) bottleW = Math.max(bottleW, Math.min(wMax, Math.max(46, Math.round(segH * 2.6))));
 
+  // heart / star / diamond / hexagon have short bodies: give them wider slots so they show bigger
+  let gapPx = gap;
+  if(!bossLayout && ['heart','star','gem','hexa'].includes(selectedBottleSkin)){
+    gapPx = 2; bottleW = Math.min(98, Math.floor((availW + 16 - (columns-1)*gapPx) / columns));
+    boardEl.style.marginLeft = boardEl.style.marginRight = '-8px';
+    boardEl.style.width = 'calc(100% + 16px)'; boardEl.style.maxWidth = 'none';
+  }
   BOTTLE_W_PX = bottleW;
   SEG_H_PX = segH;
   root.setProperty('--bottle-w', BOTTLE_W_PX+'px');
   root.setProperty('--seg-h', SEG_H_PX+'px');
-  root.setProperty('--board-gap', gap+'px');
+  root.setProperty('--board-gap', gapPx+'px');
   if(bossLayout) root.setProperty('--boss-center-w', Math.min(Math.round(availW*0.42), Math.max(70, Math.floor(availW - 4*bottleW - 4*gap)))+'px');
 }
 
@@ -6435,12 +6443,17 @@ function drawPourStream3D(fromDom, toDom, toRect, destY, flow){
   const w = Math.max(4, unit*(.26 + .1*flow));
   // 1) inside the tipped bottle the liquid runs along its lower wall up to the mouth
   const su = Math.min(W/1.5, H/4.25*1.6), sy = H/4.25, pts = [];
-  [[.55,1.5],[.95,1.3],[1.3,1.1],[1.55,1],[1.73,1]].forEach(([y, wide]) => {
+  const long = selectedBottleSkin === 'longneck';
+  // short shaped bottles: the inside stream stays in the neck, the body liquid follows the shape by itself
+  const shaped = ['heart','star','gem','hexa'].includes(selectedBottleSkin);
+  (shaped ? [[1.08,1.1],[1.28,1.05],[1.45,1],[1.6,1],[1.73,1]] : [[.55,1.5],[.95,1.3],[1.3,1.1],[1.55,1],[long ? 1.75 : 1.73,1]]).forEach(([y, wide]) => {
     const half = w*wide/2*(W/scv.offsetWidth);
-    const x = W/2 + dir*Math.max(0, window.style4Radius(y)*.9*su - half);
+    const x = long || shaped ? W/2 : W/2 + dir*Math.max(0, window.style4Radius(y)*.9*su - half);
     const q = scr([x, H/2 - (y*.976 + .05)*sy]);
     pts.push([q[0], q[1], w*wide]);
   });
+  // Long Neck: slimmer stream for the narrow neck
+  if(selectedBottleSkin === 'longneck') pts.forEach(p => { p[2] *= .85; });
   // 2) over the lip and, in one smooth arc, into the receiver's mouth
   const lip = pts[pts.length-1], prev = pts[pts.length-2];
   const ax = lip[0]-prev[0], ay = lip[1]-prev[1], al = Math.hypot(ax,ay) || 1;
@@ -6824,6 +6837,10 @@ SHAPES.decorative = {"id":"decorative","body":"M74 52 L74 92 C74 108 40 108 40 1
 // Collar rect + shine height of each supplied SVG ({x, width, shineH}); used to draw the artwork exactly.
 const SHAPE_ART = { round:[62,76,330], conical:[64,72,330], bulb:[67,66,330], longneck:[67,66,340], octagon:[64,72,330], wavy:[66,68,330], tapered:[64,72,330], square:[66,68,330], decorative:[66,68,330] };
 Object.keys(SHAPE_ART).forEach(id => { if(SHAPES[id]){ SHAPES[id].cx = SHAPE_ART[id][0]; SHAPES[id].cw = SHAPE_ART[id][1]; SHAPES[id].rh = SHAPE_ART[id][2]; } });
+SHAPES.heart = { id:'heart', body:'M70 52 L70 88 L70 140 C45 105 20 140 20 200 C20 270 70 315 100 376 C130 315 180 270 180 200 C180 140 155 105 130 140 L130 88 L130 52 Z', x0:20, W:160, yb:88, za:200, zb:240, tmin:200, T0:288, ne:50, mu:43, nl:50, nr:110, nh:30, ytop:52, ex:[], cx:62, cw:76, rh:330 };
+SHAPES.star = { id:'star', body:'M70 52 L70 88 L70 180 L20 200 L62 260 L40 376 L100 330 L160 376 L138 260 L180 200 L130 180 L130 88 L130 52 Z', x0:20, W:160, yb:88, za:200, zb:240, tmin:200, T0:288, ne:50, mu:43, nl:50, nr:110, nh:30, ytop:52, ex:[], cx:62, cw:76, rh:330 };
+SHAPES.gem = { id:'gem', body:'M70 52 L70 88 L70 140 L20 220 L100 376 L180 220 L130 140 L130 88 L130 52 Z', x0:20, W:160, yb:88, za:200, zb:240, tmin:200, T0:288, ne:50, mu:43, nl:50, nr:110, nh:30, ytop:52, ex:[], cx:62, cw:76, rh:330 };
+SHAPES.hexa = { id:'hexa', body:'M70 52 L70 88 L70 190 L60 190 L20 280 L60 376 L140 376 L180 280 L140 190 L130 190 L130 88 L130 52 Z', x0:20, W:160, yb:88, za:200, zb:240, tmin:200, T0:288, ne:50, mu:43, nl:50, nr:110, nh:30, ytop:52, ex:[], cx:62, cw:76, rh:330 };
 /* Real 3D styles: extra copies of the six SVG bottles; the originals are untouched */
 const REAL_IDS = ['round','conical','bulb','longneck','octagon','wavy'];
 REAL_IDS.forEach(id => { if(SHAPES[id]) SHAPES['real-'+id] = Object.assign({}, SHAPES[id], { real:true }); });
@@ -9364,19 +9381,22 @@ const BOTTLE_SKINS = [
   { id:'tapered',    name:'Tapered Bottle',    locked:false,  clip:'url(#curveTaperedInner)', bands:['#7C3AED','#3B82F6','#F2A93B','#DC2626'] },
   { id:'round',      name:'Round Shoulder',    locked:false, clip:'url(#curveRoundPreview)', bands:['#EC4899','#3B82F6','#22C55E'] },
   { id:'crystal-glass', name:'Crystal Glass', locked:false, clip:'url(#curveRoundPreview)', bands:['rgba(130,220,255,.55)','rgba(255,255,255,.28)','rgba(35,135,220,.42)','rgba(160,230,255,.6)'], radius:'18px 18px 22px 22px' },
-  { id:'longneck',   name:'Long Neck',         locked:false,  clip:'none', neckH:16, bands:['#22C55E','#F2A93B','#EC4899'] },
   { id:'conical',    name:'Conical Bottle',    locked:false,  clip:'url(#curveConicalInner)', bands:['#7C3AED','#3B82F6','#F2A93B','#DC2626'] },
   { id:'square',     name:'Square Bottle',     locked:false,  clip:'url(#curveSquareInner)', bands:['#3B82F6','#22C55E','#F2A93B','#EC4899'] },
   { id:'wavy',       name:'Wavy Bottle',       locked:false,  clip:'url(#curveWavyInner)', bands:['#EC4899','#F2A93B','#22C55E','#3B82F6'] },
   { id:'bulb',       name:'Bulb Bottle',       locked:false,  clip:'url(#curveBulbInner)', bands:['#3B82F6','#F2A93B','#EC4899'] },
   { id:'octagon',    name:'Octagon Bottle',    locked:false,  clip:'url(#curveOctagonInner)', bands:['#7C3AED','#3B82F6','#22C55E','#F2A93B'] },
+  { id:'heart', name:'Heart Bottle', premium:true, locked:false, clip:'none', bands:['#EC4899','#3B82F6','#F2A93B','#22C55E'] },
+  { id:'star', name:'Star Bottle', premium:true, locked:false, clip:'none', bands:['#EC4899','#3B82F6','#F2A93B','#22C55E'] },
+  { id:'gem', name:'Diamond Bottle', premium:true, locked:false, clip:'none', bands:['#EC4899','#3B82F6','#F2A93B','#22C55E'] },
+  { id:'hexa', name:'Hexagon Bottle', premium:true, locked:false, clip:'none', bands:['#EC4899','#3B82F6','#F2A93B','#22C55E'] },
   { id:'decorative', name:'Decorative Bottle', locked:false,  clip:'none', bands:['#22C55E','#F2A93B','#EC4899'] },
 ];
 
 // Collection previews for the neck-style bottles: the real artwork's outline, normalised to its own box.
 (function(){
   const defs = document.querySelector('#ps-icon-sprite defs');
-  ['longneck','conical','wavy','bulb','octagon','testtube','tapered','square','decorative'].forEach(id => {
+  ['longneck','conical','wavy','bulb','octagon','testtube','tapered','square','decorative','heart','star','gem','hexa'].forEach(id => {
     const S = SHAPES[id], sk = BOTTLE_SKINS.find(k => k.id === id);
     if(!defs || !sk) return;
     const cm = shapeLocalCmds(S, S.T0), yTop = S.ytop - S.yb, hh = S.T0 - yTop;
@@ -9431,13 +9451,24 @@ function playBcLockedSound(){ playTone(190,0.14,'square',0.1,0); }
 const bcOverlay = document.getElementById('bottle-collection-overlay');
 const bcGrid = document.getElementById('bc-grid');
 
+// Premium bottles are free during early access. When the server is connected, set this to false
+// (and unlock owned bottles from the server's answer).
+const PREMIUM_EARLY_ACCESS = true;
 function buildBottleCollectionGrid(){
   bcGrid.innerHTML = '';
+  BOTTLE_SKINS.forEach(s => { if(s.premium && !PREMIUM_EARLY_ACCESS && !s.owned) s.locked = true; });
   BOTTLE_SKINS.forEach((skin, idx) => {
     const card = document.createElement('button');
     card.className = 'bc-card' + (skin.locked ? ' locked' : '') + (skin.id===selectedBottleSkin ? ' selected' : '');
     card.style.animationDelay = (idx*0.03)+'s';
     card.dataset.skin = skin.id;
+    if(skin.premium){
+      const tag = document.createElement('span');
+      tag.textContent = '★ PREMIUM';
+      tag.style.cssText = 'position:absolute;top:4px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 8.5px Inter,sans-serif;letter-spacing:.4px;color:#3a2600;background:linear-gradient(90deg,#FFE58A,#F2A93B);border-radius:8px;padding:2px 6px;z-index:5;';
+      card.style.position = 'relative'; card.style.paddingTop = '24px';
+      card.appendChild(tag);
+    }
 
     const preview = document.createElement('div');
     preview.className = 'bc-preview';
@@ -10397,7 +10428,7 @@ applyLanguage();
 })();
 </script>
 <style>
-.bc-3d-corner{ display:none !important; }
+.bc-3d-corner, .bc-style-seg{ display:none !important; } /* no style choice */
 #btn-close-bc, .bc-style-host > button{ margin-left:auto; }
 .bc-style-seg{ display:flex; width:calc(100% - 24px); max-width:420px; margin:8px auto 10px; flex:none; border:1px solid #2f4a63; border-radius:14px; overflow:hidden; background:#101d2e; }
 .bc-style-seg button{ flex:1; min-height:44px; border:0; background:transparent; color:#cfe0ee; font:700 14px inherit; font-family:inherit; cursor:pointer; }
@@ -10779,8 +10810,55 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
   LIST['diamond'] = F([[.48,-1.95],[.68,-1.62],[.68,.5],[.58,.8],[.32,1.15],[.3,1.72]], .75, {n:8, turn:-.4});
   let SG = 40, POLY = null, cur;
   const cache = {};
+  // heart, star, gem, hexagon: short bodies with a fitted neck; the mouth stays at the same height as the other bottles
+  const NEW = ['heart','star','gem','hexa'];
+  function outline(id){
+    let p = [];
+    const bz = (a,b,c,d) => { for(let i=0;i<14;i++){ const t=i/14, u=1-t; p.push([0,1].map(j => u*u*u*a[j]+3*u*u*t*b[j]+3*u*t*t*c[j]+t*t*t*d[j])); } };
+    if(id==='heart'){ bz([0,-1.25],[.4,-.85],[1.4,-.25],[1.4,.5]); bz([1.4,.5],[1.4,1.35],[.35,1.4],[0,.92]); bz([0,.92],[-.35,1.4],[-1.4,1.35],[-1.4,.5]); bz([-1.4,.5],[-1.4,-.25],[-.4,-.85],[0,-1.25]); }
+    else if(id==='star'){ const v = i => { const a = Math.PI/2+i*Math.PI/5, r = i%2 ? .78 : 1.38; return [Math.cos(a)*r, Math.sin(a)*r]; }; p = [[-.38,.72]]; for(let i=1;i<10;i++) p.push(v(i)); p.push([.38,.72]); }
+    else if(id==='gem') p = [[0,-1.4],[1.3,.25],[.85,.9],[.35,1.1],[-.35,1.1],[-.85,.9],[-1.3,.25]];
+    else for(let i=0;i<6;i++) p.push([Math.cos(i*Math.PI/3)*1.3, Math.sin(i*Math.PI/3)*1.15]);
+    const k = .75/Math.max(...p.map(q => Math.abs(q[0]))), top = Math.max(...p.map(q => q[1]));
+    return p.map(q => [q[0]*k, 1.36 + (q[1]-top)*k*1.65]);
+  }
+  const span = (o,x) => { const ys = []; o.forEach((a,i) => { const b = o[(i+1)%o.length]; if((a[0]-x)*(b[0]-x) <= 0 && a[0] !== b[0]) ys.push(a[1] + (b[1]-a[1])*(x-a[0])/(b[0]-a[0])); }); return ys; };
+  function solid(o, D){
+    const out = [], cx = 0, cy = o.reduce((s,q) => s+q[1], 0)/o.length, n = o.length, K = 8;
+    const area = o.reduce((s,a,i) => { const b = o[(i+1)%n]; return s + a[0]*b[1] - b[0]*a[1]; }, 0), sg = area > 0 ? 1 : -1;
+    const nor = o.map((q,i) => { const a = o[(i+n-1)%n], b = o[(i+1)%n], x = (b[1]-a[1])*sg, y = (a[0]-b[0])*sg, l = Math.hypot(x,y)||1; return [x/l, y/l]; });
+    const at = (i,k) => { const f = -Math.PI/2 + Math.PI*k/K, c = Math.cos(f), s = .74 + .26*c, q = o[i%n], m = nor[i%n]; return [cx+(q[0]-cx)*s, cy+(q[1]-cy)*s, D*Math.sin(f), m[0]*c, m[1]*c, Math.sin(f)]; };
+    const tri = (a,b,c) => { const u = [0,1,2].map(j => b[j]-a[j]), v = [0,1,2].map(j => c[j]-a[j]);
+      const d = (u[1]*v[2]-u[2]*v[1])*(a[3]+b[3]+c[3]) + (u[2]*v[0]-u[0]*v[2])*(a[4]+b[4]+c[4]) + (u[0]*v[1]-u[1]*v[0])*(a[5]+b[5]+c[5]);
+      out.push(...a, ...(d > 0 ? c : b), ...(d > 0 ? b : c)); };
+    for(let i=0;i<n;i++){ for(let k=0;k<K;k++){ tri(at(i,k), at(i,k+1), at(i+1,k+1)); tri(at(i,k), at(i+1,k+1), at(i+1,k)); }
+      [[0,-1],[K,1]].forEach(([k,z]) => tri([cx,cy,z*(D+.07),0,0,z], at(i,k), at(i+1,k))); }
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
+    return { buf, n:out.length/6 };
+  }
+  function custom(id){
+    const o = outline(id), cy = o.reduce((s,q) => s+q[1], 0)/o.length, inner = o.map(q => [q[0]*.9, cy+(q[1]-cy)*.9]);
+    const body = solid(o, .46), neck = .232, M = 10;
+    SG = 40; POLY = null;
+    const nk = mesh(M, (r,a) => { const t = r/M, R = neck + .08*Math.pow(1-t,3), low = Math.max(...span(o, .33*Math.sin(a))) - .03; return [R*Math.sin(a), low + (1.72-low)*t, R*Math.cos(a), Math.sin(a), .1, Math.cos(a)]; });
+    const rim = mesh(12, (r,a) => { const t = r/12*Math.PI*2, th = .051, R = .279 + th*Math.cos(t); return [R*Math.sin(a), 1.75+th*1.3*Math.sin(t), R*Math.cos(a), Math.cos(t)*Math.sin(a), Math.sin(t), Math.cos(t)*Math.cos(a)]; });
+    // liquid stops just under the neck joint
+    const cap = Math.min(...[-.3,0,.3].map(x => Math.max(...span(inner,x)))) - .04;
+    const cut = []; inner.forEach((a,i) => { const b = inner[(i+1)%inner.length]; if(a[1] <= cap) cut.push(a); if((a[1]-cap)*(b[1]-cap) < 0) cut.push([a[0]+(b[0]-a[0])*(cap-a[1])/(b[1]-a[1]), cap]); });
+    const lo = Math.min(...o.map(q => q[1])), pts = [[0,lo]];
+    for(let i=1;i<=8;i++){ const y = lo + (1.3-lo)*i/8, w = Math.max(.3, ...o.filter(q => Math.abs(q[1]-y) < .2).map(q => Math.abs(q[0]))); pts.push([w,y]); }
+    pts.push([neck,1.72]);
+    const nw = .15, from = Math.min(...[-nw,0,nw].map(x => Math.max(...span(inner,x)))) - .03;
+    SG = 40;
+    const neckLiq = mesh(1, (r,a) => [nw*Math.sin(a), r ? 1.7 : from - .08, nw*Math.cos(a), Math.sin(a), 0, Math.cos(a)]);
+    const ccw = p => p.reduce((s,a,i) => { const b = p[(i+1)%p.length]; return s + a[0]*b[1] - b[0]*a[1]; }, 0) > 0;
+    let tube = [[-nw,from],[nw,from],[nw,1.7],[-nw,1.7]]; if(ccw(inner) !== ccw(tube)) tube = tube.reverse();
+    const tall = inner.concat([inner[0]], tube, [tube[0], inner[0]]);
+    return { glass:[body, nk], liquid:[solid(inner, .4), neckLiq], rim, P2:cut.map(q => [q[0],-q[1]]), P2t:tall.map(q => [q[0],-q[1]]), lines:null, neck, pts, poly:null, mid:(lo+1.36)/2 };
+  }
   function geo(id){
     if(cache[id]) return cache[id];
+    if(NEW.includes(id)) return cache[id] = custom(id);
     let d = LIST[id === 'crystal-glass' || id === 'decorative' ? 'testtube' : id] || LIST.round;
     const end = d.pts[d.pts.length-1];
     if(end[0] < .34) d = { ...d, pts:[...d.pts.slice(0,-1), [end[0],1.52], [.34,1.72]] };
@@ -10835,7 +10913,7 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
     const rad = (y,a) => { const d = G.pts; let r = d[d.length-1][0];
       for(let i=1;i<d.length;i++) if(y <= d[i][1]){ const p = d[i-1], q = d[i]; r = p[0] + (q[0]-p[0])*(y-p[1])/((q[1]-p[1])||1); break; }
       return r * (G.poly ? polyAt(G.poly, a, y).m : 1) + .045; };
-    const chain = [], mid = -.45;
+    const chain = [], mid = G.mid === undefined ? -.45 : G.mid;
     [1,-1].forEach(dir => {
       const at = a => { const y = mid + dir*.62*Math.sin(a), r = rad(y,a); return [r*Math.sin(a), y, r*Math.cos(a)]; };
       let last = at(0), run = 0, k = 0;
@@ -10923,7 +11001,7 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
       const a = tiltDeg*Math.PI/180 + (wob || 0), sn = Math.sin(a), cs = Math.cos(a), k2 = Math.min(W/1.5, H/4.25*1.6)/(H/4.25), Q = G.P2t.map(p => [p[0]*k2, p[1]]), full = polyArea(G.P2.map(p => [p[0]*k2, p[1]]));
       const T = new Float32Array(16), C = new Float32Array(48); let cum = 0, N = Math.min(16, bands.length);
       bands.slice(0,N).forEach((b,k) => { cum += b.units; T[k] = -levelForArea(Q, sn, cs, full*Math.min(.999, cum/capacity)); C.set(rgb(b.color === -1 ? '#4a4a52' : COLORS[b.color % COLORS.length]), k*3); });
-      draw(liq, G.liquid, W, H, p => { gl.uniform1fv(gl.getUniformLocation(p,'T[0]'), T); gl.uniform3fv(gl.getUniformLocation(p,'C[0]'), C); gl.uniform1i(gl.getUniformLocation(p,'N'), N); gl.uniform2f(gl.getUniformLocation(p,'G'), sn*k2, cs); });
+      [].concat(G.liquid).forEach(LM => draw(liq, LM, W, H, p => { gl.uniform1fv(gl.getUniformLocation(p,'T[0]'), T); gl.uniform3fv(gl.getUniformLocation(p,'C[0]'), C); gl.uniform1i(gl.getUniformLocation(p,'N'), N); gl.uniform2f(gl.getUniformLocation(p,'G'), sn*k2, cs); }));
     }
     let info = null;
     if(tiltDeg && bands.length){
@@ -10937,7 +11015,7 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
     draw(rimP, G.rim, W, H);
     if(locked) drawLock(skin || selectedBottleSkin, W, H, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    draw(glassTapered, G.glass, W, H);
+    [].concat(G.glass).forEach(m => draw(glassTapered, m, W, H));
     if(frozen) drawIce(skin || selectedBottleSkin, W, H, 0);
     return info;
   }
@@ -11002,7 +11080,7 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
       requestAnimationFrame(step);
     })(start);
   }
-  let on = false; try{ on = localStorage.getItem('watersort_style4_v1') === '1'; }catch(e){}
+  let on = true; // Style 2 is the only style
   const flat = drawBottleLiquid;
   drawBottleLiquid = function(i){
     if(!on) return flat(i);
@@ -11046,13 +11124,13 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
       const id = c.dataset.skin, n = ORDER.indexOf(id);
       c.style.order = v ? (n < 0 ? 10 : n) : '';
       c.style.display = v && (id === 'crystal-glass' || id === 'decorative') ? 'none' : '';
-      let pic = c.querySelector('.s4pic'); const art = c.firstElementChild === pic ? c.children[1] : c.firstElementChild;
+      let pic = c.querySelector('.s4pic'); const art = c.querySelector('.bc-preview');
       if(id === 'testtube') [...c.querySelectorAll('*')].forEach(e => { if(!e.children.length && /^(Test Tube|Vial)$/.test(e.textContent)) e.textContent = v ? 'Vial' : 'Test Tube'; });
       if(art) art.style.visibility = v ? 'hidden' : '';
       if(!v){ if(pic) pic.remove(); return; }
-      if(!pic){ pic = document.createElement('canvas'); pic.className = 's4pic'; c.appendChild(pic);
+      if(!pic){ pic = document.createElement('canvas'); pic.className = 's4pic'; c.appendChild(pic); const prem = ['heart','star','gem','hexa'].includes(id);
         pic.width = 120; pic.height = 200; c.style.position = 'relative';
-        pic.style.cssText = 'position:absolute;left:50%;top:8px;width:60px;height:100px;transform:translateX(-50%);pointer-events:none'; }
+        pic.style.cssText = 'position:absolute;left:50%;top:' + (prem ? 22 : 8) + 'px;width:60px;height:100px;transform:translateX(-50%);pointer-events:none'; }
       const bands = ['#8e3fe0','#2f8bff','#22c55e','#ffb000'];
       bottle(120, 200, bands.map((h,i) => ({ color:i, units:1 })), 4, 0, id);
       pic.getContext('2d').clearRect(0,0,120,200); pic.getContext('2d').drawImage(cv, 0, 0);
@@ -11068,7 +11146,8 @@ body.glass4-on .bottle.selected canvas{ filter:drop-shadow(0 0 6px #ffd23d); }
   document.getElementById('btn-menu-bottles').addEventListener('click', () => setTimeout(() => cards(on), 0));
   old.forEach(b => b.addEventListener('click', () => apply(false)));
   four.addEventListener('click', () => { if(old[0]) old[0].click(); apply(true); });
-  if(on) apply(true); else four.setAttribute('aria-pressed', false);
+  if(['crystal-glass','decorative'].includes(selectedBottleSkin)) selectedBottleSkin = 'classic'; // not available in this look
+  apply(true);
 })();
 </script>
 <style>/* no cork cap or heart on completed bottles */
